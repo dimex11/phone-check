@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PhoneCheck GLOBAL — Global Smartphone Verification & Market</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .badge-global {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select.compact-select {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Scope Switcher: Local vs Global */
+    .scope-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .scope-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .scope-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* Info Banner */
+    .region-banner {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Filters Drawer / Box */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .filter-body {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filter-body.hidden {
+      display: none;
+    }
+
+    .full-col {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #06281e;
+    }
+
+    /* Listing Cards */
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .phone-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .phone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .phone-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .phone-price {
+      text-align: right;
+    }
+
+    .price-main {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .price-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tag.ok {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .tag.warn {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .logistics-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .logistics-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .logistics-row:last-child {
+      margin-bottom: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 8px;
+    }
+
+    .fav-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .fav-btn.active {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 14px 0 8px;
+      color: #93c5fd;
+    }
+
+    .quota-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .quota-pill.paid {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px;
+      z-index: 60;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Payment Modal (Telegram Premium Style) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 540px;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .pay-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .pay-option:hover, .pay-option.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .pay-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pay-icon {
+      font-size: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 99px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 120;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span>📱 PhoneCheck</span>
+        <span class="badge-global">GLOBAL</span>
+      </div>
+      <div class="controls-row">
+        <select id="userCountrySelect" class="compact-select" title="Your Country">
+          <option value="UA">🇺🇦 UA</option>
+          <option value="US">🇺🇸 US</option>
+          <option value="PL">🇵🇱 PL</option>
+          <option value="DE">🇩🇪 DE</option>
+          <option value="GB">🇬🇧 GB</option>
+        </select>
+        <select id="currencySelect" class="compact-select" title="Currency">
+          <option value="UAH">₴ UAH</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="PLN">zł PLN</option>
+        </select>
+        <select id="langSelect" class="compact-select" title="Language">
+          <option value="ru">RU</option>
+          <option value="ua">UA</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="scope-bar">
+      <button id="scopeLocalBtn" class="scope-btn active" onclick="setScope('local')" data-i18n="scope_local">
+        📍 Мой регион
+      </button>
+      <button id="scopeGlobalBtn" class="scope-btn" onclick="setScope('global')" data-i18n="scope_global">
+        🌍 Весь мир (Global)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: MARKET / SEARCH ==================== -->
+    <section id="view-search" class="view active">
+      <div class="region-banner" id="regionBanner">
+        <span id="regionBannerText">Режим: локальный рынок (без таможни)</span>
+        <strong id="rateIndicator">1$ = 41.5 ₴</strong>
+      </div>
+
+      <div class="card">
+        <div class="filter-header" onclick="toggleFilters()">
+          <span data-i18n="filters_title">⚙️ Фильтры и проверка</span>
+          <span id="filterArrow">▼</span>
+        </div>
+
+        <div id="filterBody" class="filter-body">
+          <div>
+            <label data-i18n="lbl_brand">Бренд</label>
+            <select id="fBrand" onchange="renderListings()">
+              <option value="ALL" data-i18n="opt_all">Любой / Все</option>
+              <option value="Apple">Apple</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Google Pixel">Google Pixel</option>
+              <option value="Xiaomi">Xiaomi</option>
+            </select>
+          </div>
+
+          <div>
+            <label data-i18n="lbl_condition">Состояние</label>
+            <select id="fCond" onchange="renderListings()">
+              <option value="ALL" data-i18n="opt_all">Любой / Все</option>
+              <option value="used" data-i18n="opt_used">Б/У</option>
+              <option value="new" data-i18n="opt_new">Новый</option>
+            </select>
+          </div>
+
+          <div>
+            <label data-i18n="lbl_lock">Блокировка сети</label>
+            <select id="fLock" onchange="renderListings()">
+              <option value="ALL" data-i18n="opt_all">Любой / Все</option>
+              <option value="neverlock">Neverlock (Чистый)</option>
+              <option value="rsim">R-Sim / Турбосим</option>
+              <option value="locked">Carrier Lock</option>
+            </select>
+          </div>
+
+          <div>
+            <label data-i18n="lbl_bat">АКБ не ниже (%)</label>
+            <input type="number" id="fBat" placeholder="85" min="50" max="100" oninput="renderListings()" />
+          </div>
+
+          <div class="full-col">
+            <label class="checkbox-row">
+              <input type="checkbox" id="fVideo" onchange="renderListings()" />
+              <span data-i18n="chk_video">Только с видеообзором включенного телефона</span>
+            </label>
+          </div>
+
+          <div class="full-col">
+            <label class="checkbox-row">
+              <input type="checkbox" id="fClean" checked onchange="renderListings()" />
+              <span data-i18n="chk_clean">Без MDM, кредитов и блокировок аккаунта</span>
+            </label>
+          </div>
+
+          <div class="full-col">
+            <button class="btn btn-secondary" onclick="resetFilters()" data-i18n="btn_reset">Сбросить фильтры</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-meta">
+        <span><span data-i18n="found_lbl">Найдено:</span> <strong id="foundCount">0</strong></span>
+        <span data-i18n="compliance_badge">🛡️ Санкционный и таможенный фильтр активен</span>
+      </div>
+
+      <div id="listingsContainer"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: SELL / CREATE ==================== -->
+    <section id="view-sell" class="view">
+      <div class="card">
+        <h2 style="font-size:18px; margin-bottom:6px;" data-i18n="sell_title">➕ Разместить объявление</h2>
+        <div id="quotaStatusPill" class="quota-pill">🎁 Ваше 1-е объявление — БЕСПЛАТНО</div>
+
+        <div class="section-title" data-i18n="sec_basic">1. Основные данные</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label data-i18n="lbl_country">Страна продажи</label>
+            <select id="sCountry" onchange="updateQuotaUI()">
+              <option value="UA">🇺🇦 Украина (Україна)</option>
+              <option value="US">🇺🇸 США (USA)</option>
+              <option value="PL">🇵🇱 Польша (Polska)</option>
+              <option value="DE">🇩🇪 Германия (Deutschland)</option>
+              <option value="GB">🇬🇧 Великобритания (UK)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lbl_city">Город</label>
+            <input type="text" id="sCity" placeholder="Київ / Warsaw / NY" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label data-i18n="lbl_brand">Бренд</label>
+            <select id="sBrand">
+              <option value="Apple">Apple</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Google Pixel">Google Pixel</option>
+              <option value="Xiaomi">Xiaomi</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lbl_condition">Состояние</label>
+            <select id="sCond">
+              <option value="used" data-i18n="opt_used">Б/У</option>
+              <option value="new" data-i18n="opt_new">Новый</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label data-i18n="lbl_model">Модель и память</label>
+          <input type="text" id="sModel" placeholder="iPhone 15 Pro Max 256GB Natural Titanium" />
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label data-i18n="lbl_price_usd">Цена в USD ($) — автоматически конвертируется для всех стран</label>
+          <input type="number" id="sPriceUsd" placeholder="750" min="10" />
+        </div>
+
+        <div class="section-title" data-i18n="sec_check">2. Юридическая и техническая проверка</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label data-i18n="lbl_origin">Версия / Регион модели</label>
+            <select id="sOrigin">
+              <option value="EU / Global">EU / Global (SIM + eSIM)</option>
+              <option value="US (eSIM only)">US (Только eSIM)</option>
+              <option value="UA Official">Украина (Официал)</option>
+              <option value="CN / HK (2 SIM)">CN / HK (2 физ. SIM)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lbl_lock">Блокировка оператора</label>
+            <select id="sLock">
+              <option value="neverlock">Neverlock (Чистый)</option>
+              <option value="rsim">R-Sim / Турбосим</option>
+              <option value="locked">Carrier Lock</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label>IMEI (15 цифр)</label>
+            <input type="text" id="sImei" maxlength="15" placeholder="356789012345678" />
+          </div>
+          <div>
+            <label data-i18n="lbl_bat">Остаток АКБ (%)</label>
+            <input type="number" id="sBat" value="95" min="50" max="100" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label>MDM / iCloud / Google</label>
+            <select id="sClean">
+              <option value="true" data-i18n="opt_clean_yes">Чистый (Без MDM/долгов)</option>
+              <option value="false" data-i18n="opt_clean_no">Есть нюансы (MDM/Рассрочка)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lbl_shipping">Международная отправка</label>
+            <select id="sIntl">
+              <option value="true" data-i18n="opt_intl_yes">Готов отправить за границу</option>
+              <option value="false" data-i18n="opt_intl_no">Только по моей стране</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title" data-i18n="sec_media">3. Видеофиксация и связь</div>
+
+        <div style="margin-bottom:10px;">
+          <label class="checkbox-row">
+            <input type="checkbox" id="sVideo" checked />
+            <span data-i18n="chk_has_video">🎥 Видео работы (экран, камеры, IMEI) прикреплено</span>
+          </label>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label>Telegram @username</label>
+          <input type="text" id="sSeller" placeholder="@username" />
+        </div>
+
+        <button class="btn btn-primary" onclick="handlePublishClick()" id="publishBtn" data-i18n="btn_publish">
+          Опубликовать объявление
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FAVORITES ==================== -->
+    <section id="view-fav" class="view">
+      <h2 style="font-size:18px; margin-bottom:12px;" data-i18n="fav_title">❤️ Избранные смартфоны</h2>
+      <div id="favContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PAYMENT MODAL (TELEGRAM PREMIUM STYLE) ==================== -->
+  <div id="paymentModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:17px;" data-i18n="pay_modal_title">⚡ Публикация объявления</h3>
+        <button onclick="closePaymentModal()" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;" id="payModalDesc">
+        Бесплатный лимит (1 объявление) исчерпан. Выберите удобный способ оплаты:
+      </p>
+
+      <div id="paymentMethodsList"></div>
+
+      <button class="btn btn-accent" style="margin-top:10px;" onclick="confirmSimulatedPayment()" id="confirmPayBtn">
+        Оплатить и опубликовать
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-search" onclick="switchTab('search')">
+      <span class="nav-icon">🔍</span>
+      <span data-i18n="nav_search">Подбор</span>
+    </button>
+    <button class="nav-item" id="nav-sell" onclick="switchTab('sell')">
+      <span class="nav-icon">➕</span>
+      <span data-i18n="nav_sell">Продать</span>
+    </button>
+    <button class="nav-item" id="nav-fav" onclick="switchTab('fav')">
+      <span class="nav-icon">❤️</span>
+      <span data-i18n="nav_fav">Избранное</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. EXTENSIBLE MULTILINGUAL DICTIONARY (Add any language key easily here)
+    // =========================================================================
+    const I18N = {
+      ru: {
+        scope_local: "📍 Мой регион",
+        scope_global: "🌍 Весь мир (Global)",
+        filters_title: "⚙️ Фильтры и проверка",
+        lbl_brand: "Бренд",
+        lbl_condition: "Состояние",
+        lbl_lock: "Блокировка сети",
+        lbl_bat: "АКБ не ниже (%)",
+        opt_all: "Любой / Все",
+        opt_used: "Б/У",
+        opt_new: "Новый",
+        chk_video: "Только с видеообзором включенного телефона",
+        chk_clean: "Без MDM, кредитов и блокировок аккаунта",
+        btn_reset: "Сбросить фильтры",
+        found_lbl: "Найдено:",
+        compliance_badge: "🛡️ Таможня и санкции учтены",
+        sell_title: "➕ Разместить объявление",
+        sec_basic: "1. Основные данные",
+        lbl_country: "Страна продажи",
+        lbl_city: "Город",
+        lbl_model: "Модель и память",
+        lbl_price_usd: "Цена в USD ($) — автоконвертация для мира",
+        sec_check: "2. Юридическая и техническая проверка",
+        lbl_origin: "Версия / Регион модели",
+        lbl_shipping: "Международная отправка",
+        opt_clean_yes: "Чистый (Без MDM/долгов)",
+        opt_clean_no: "Есть нюансы (MDM/Рассрочка)",
+        opt_intl_yes: "Готов отправить за границу",
+        opt_intl_no: "Только по моей стране",
+        sec_media: "3. Видеофиксация и связь",
+        chk_has_video: "🎥 Видео работы (экран, камеры, IMEI) прикреплено",
+        btn_publish: "Опубликовать объявление",
+        fav_title: "❤️ Избранные смартфоны",
+        nav_search: "Подбор",
+        nav_sell: "Продать",
+        nav_fav: "Избранное",
+        pay_modal_title: "⚡ Публикация объявления",
+        contact_seller: "💬 Написать продавцу",
+        free_quota: "🎁 Ваше 1-е объявление — БЕСПЛАТНО",
+        paid_quota_ua: "💳 Далее: 20 ₴ за объявление (спецтариф UA)",
+        paid_quota_world: "💳 Далее: $1 USD (в местной валюте) за объявление",
+        banner_local: "Локальный рынок: сделки внутри страны без таможни",
+        banner_global: "Глобальный режим: расчет доставки и пошлин в вашу страну",
+        ship_label: "Доставка",
+        duty_label: "Ориентир. пошлина/VAT",
+        total_landed: "Итого с доставкой и пошлиной",
+        days: "дн."
+      },
+      ua: {
+        scope_local: "📍 Мій регіон",
+        scope_global: "🌍 Весь світ (Global)",
+        filters_title: "⚙️ Фільтри та перевірка",
+        lbl_brand: "Бренд",
+        lbl_condition: "Стан",
+        lbl_lock: "Блокування мережі",
+        lbl_bat: "АКБ не нижче (%)",
+        opt_all: "Будь-який / Всі",
+        opt_used: "Вживаний (Б/В)",
+        opt_new: "Новий",
+        chk_video: "Тільки з відеооглядом увімкненого телефону",
+        chk_clean: "Без MDM, кредитів та блокувань акаунту",
+        btn_reset: "Скинути фільтри",
+        found_lbl: "Знайдено:",
+        compliance_badge: "🛡️ Митниця та санкції враховані",
+        sell_title: "➕ Розмістити оголошення",
+        sec_basic: "1. Основні дані",
+        lbl_country: "Країна продажу",
+        lbl_city: "Місто",
+        lbl_model: "Модель та пам'ять",
+        lbl_price_usd: "Ціна в USD ($) — автоконвертація для світу",
+        sec_check: "2. Юридична та технічна перевірка",
+        lbl_origin: "Версія / Регіон моделі",
+        lbl_shipping: "Міжнародна відправка",
+        opt_clean_yes: "Чистий (Без MDM/боргів)",
+        opt_clean_no: "Є нюанси (MDM/Розстрочка)",
+        opt_intl_yes: "Готовий відправити за кордон",
+        opt_intl_no: "Тільки по моїй країні",
+        sec_media: "3. Відеофіксація та зв'язок",
+        chk_has_video: "🎥 Відео роботи (екран, камери, IMEI) додано",
+        btn_publish: "Опублікувати оголошення",
+        fav_title: "❤️ Обрані смартфони",
+        nav_search: "Підбір",
+        nav_sell: "Продати",
+        nav_fav: "Обране",
+        pay_modal_title: "⚡ Публікація оголошення",
+        contact_seller: "💬 Написати продавцю",
+        free_quota: "🎁 Ваше 1-ше оголошення — БЕЗКОШТОВНО",
+        paid_quota_ua: "💳 Далі: 20 ₴ за оголошення (спецтариф UA)",
+        paid_quota_world: "💳 Далі: $1 USD (у місцевій валюті) за оголошення",
+        banner_local: "Локальний ринок: угоди всередині країни без митниці",
+        banner_global: "Глобальний режим: розрахунок доставки та мита у вашу країну",
+        ship_label: "Доставка",
+        duty_label: "Орієнтовне мито/VAT",
+        total_landed: "Разом з доставкою та митом",
+        days: "дн."
+      },
+      en: {
+        scope_local: "📍 My Region",
+        scope_global: "🌍 Worldwide (Global)",
+        filters_title: "⚙️ Filters & Verification",
+        lbl_brand: "Brand",
+        lbl_condition: "Condition",
+        lbl_lock: "Carrier Lock",
+        lbl_bat: "Battery Health min (%)",
+        opt_all: "Any / All",
+        opt_used: "Used",
+        opt_new: "New",
+        chk_video: "Only with powered-on video inspection",
+        chk_clean: "No MDM, loans, or iCloud/Google locks",
+        btn_reset: "Reset Filters",
+        found_lbl: "Found:",
+        compliance_badge: "🛡️ Customs & sanctions compliance active",
+        sell_title: "➕ Post a Listing",
+        sec_basic: "1. Basic Details",
+        lbl_country: "Seller Country",
+        lbl_city: "City",
+        lbl_model: "Model & Storage",
+        lbl_price_usd: "Price in USD ($) — auto-converted globally",
+        sec_check: "2. Legal & Hardware Check",
+        lbl_origin: "Model Region / Version",
+        lbl_shipping: "International Shipping",
+        opt_clean_yes: "Clean (No MDM / Finance)",
+        opt_clean_no: "Has restrictions (MDM / Installment)",
+        opt_intl_yes: "Ready to ship internationally",
+        opt_intl_no: "Domestic shipping only",
+        sec_media: "3. Video Proof & Contact",
+        chk_has_video: "🎥 Live video proof (screen, cameras, IMEI) attached",
+        btn_publish: "Publish Listing",
+        fav_title: "❤️ Saved Smartphones",
+        nav_search: "Browse",
+        nav_sell: "Sell",
+        nav_fav: "Saved",
+        pay_modal_title: "⚡ Publish Listing",
+        contact_seller: "💬 Message Seller",
+        free_quota: "🎁 Your 1st listing is FREE",
+        paid_quota_ua: "💳 Next listings: 20 ₴ (UA local rate)",
+        paid_quota_world: "💳 Next listings: $1 USD (in local currency)",
+        banner_local: "Local market: domestic deals with zero customs fees",
+        banner_global: "Global mode: live shipping & import duty estimates",
+        ship_label: "Intl. Shipping",
+        duty_label: "Est. Customs/VAT",
+        total_landed: "Total Landed Cost",
+        days: "days"
+      }
+    };
+
+    // =========================================================================
+    // 2. CURRENCIES, CUSTOMS THRESHOLDS & TRADE SANCTIONS MATRIX
+    // =========================================================================
+    const CURRENCY_RATES = {
+      USD: { rate: 1, symbol: "$" },
+      UAH: { rate: 41.5, symbol: "₴" },
+      EUR: { rate: 0.92, symbol: "€" },
+      PLN: { rate: 3.98, symbol: "zł" }
+    };
+
+    // De Minimis duty-free threshold in USD & average import tax/VAT rate
+    const CUSTOMS_RULES = {
+      UA: { name: "Україна", freeLimitUsd: 162, taxRate: 0.32, shipBaseUsd: 25, eta: "5-9" }, // ~150 EUR
+      US: { name: "USA", freeLimitUsd: 800, taxRate: 0.08, shipBaseUsd: 35, eta: "4-7" },
+      PL: { name: "Polska", freeLimitUsd: 0, taxRate: 0.23, shipBaseUsd: 22, eta: "3-6" },
+      DE: { name: "Deutschland", freeLimitUsd: 0, taxRate: 0.19, shipBaseUsd: 22, eta: "3-6" },
+      GB: { name: "UK", freeLimitUsd: 170, taxRate: 0.20, shipBaseUsd: 28, eta: "4-7" }
+    };
+
+    // Trade compliance / embargo blocks (example structure for global scale)
+    const RESTRICTED_PAIRS = [
+      // Example: if sanctioned countries are added later, block cross-border pairs here
+      "RU-UA", "UA-RU", "RU-US", "US-RU", "RU-PL", "PL-RU", "RU-DE", "DE-RU"
+    ];
+
+    function isTradeAllowed(sellerCountry, buyerCountry) {
+      if (sellerCountry === buyerCountry) return true;
+      return !RESTRICTED_PAIRS.includes(`${sellerCountry}-${buyerCountry}`);
+    }
+
+    // =========================================================================
+    // 3. STATE & SEED DATA
+    // =========================================================================
+    let state = {
+      lang: "ru",
+      currency: "UAH",
+      userCountry: "UA",
+      scope: "local", // 'local' | 'global'
+      userPostsCount: 0, // 0 means next post is FREE!
+      favorites: [101],
+      selectedPaymentMethod: "stars",
+      pendingListing: null,
+      listings: [
+        {
+          id: 101,
+          country: "UA",
+          city: "Київ",
+          brand: "Apple",
+          model: "iPhone 15 Pro 256GB Natural Titanium",
+          cond: "used",
+          priceUsd: 780,
+          origin: "EU / Global",
+          lock: "neverlock",
+          imeiLast4: "4821",
+          bat: 94,
+          clean: true,
+          video: true,
+          intl: true,
+          seller: "@alex_kyiv"
+        },
+        {
+          id: 102,
+          country: "US",
+          city: "New York",
+          brand: "Apple",
+          model: "iPhone 16 Pro Max 512GB Desert",
+          cond: "new",
+          priceUsd: 1120,
+          origin: "US (eSIM only)",
+          lock: "neverlock",
+          imeiLast4: "9034",
+          bat: 100,
+          clean: true,
+          video: true,
+          intl: true,
+          seller: "@ny_tech_hub"
+        },
+        {
+          id: 103,
+          country: "PL",
+          city: "Warszawa",
+          brand: "Samsung",
+          model: "Galaxy S24 Ultra 512GB Titanium Gray",
+          cond: "used",
+          priceUsd: 740,
+          origin: "EU / Global",
+          lock: "neverlock",
+          imeiLast4: "1190",
+          bat: 97,
+          clean: true,
+          video: true,
+          intl: true,
+          seller: "@marek_gsm"
+        },
+        {
+          id: 104,
+          country: "UA",
+          city: "Львів",
+          brand: "Google Pixel",
+          model: "Pixel 8 Pro 128GB Obsidian",
+          cond: "used",
+          priceUsd: 460,
+          origin: "US (eSIM only)",
+          lock: "neverlock",
+          imeiLast4: "7742",
+          bat: 92,
+          clean: true,
+          video: false,
+          intl: false,
+          seller: "@lviv_pixel"
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 4. FORMATTING & LANDED COST ENGINE
+    // =========================================================================
+    function formatMoney(usdAmount, targetCurrency = state.currency) {
+      const cfg = CURRENCY_RATES[targetCurrency] || CURRENCY_RATES.USD;
+      const converted = Math.round(usdAmount * cfg.rate);
+      return `${converted.toLocaleString()} ${cfg.symbol}`;
+    }
+
+    function calculateLandedCost(item, buyerCountry) {
+      if (item.country === buyerCountry) {
+        return { isCrossBorder: false, shipUsd: 0, dutyUsd: 0, totalUsd: item.priceUsd };
+      }
+      const rule = CUSTOMS_RULES[buyerCountry] || CUSTOMS_RULES.US;
+      const shipUsd = rule.shipBaseUsd;
+      const taxableAmount = Math.max(0, item.priceUsd - rule.freeLimitUsd);
+      const dutyUsd = Math.round(taxableAmount * rule.taxRate);
+      return {
+        isCrossBorder: true,
+        shipUsd,
+        dutyUsd,
+        totalUsd: item.priceUsd + shipUsd + dutyUsd,
+        eta: rule.eta
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDERING & INTERACTIONS
+    // =========================================================================
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      updateQuotaUI();
+      updateBanner();
+      renderListings();
+      renderFavorites();
+    }
+
+    function updateBanner() {
+      const dict = I18N[state.lang] || I18N.en;
+      const bannerText = document.getElementById("regionBannerText");
+      const rateInd = document.getElementById("rateIndicator");
+      bannerText.textContent = state.scope === "local" ? dict.banner_local : dict.banner_global;
+      const cur = CURRENCY_RATES[state.currency];
+      rateInd.textContent = `1$ = ${cur.rate} ${cur.symbol}`;
+    }
+
+    function setScope(scope) {
+      state.scope = scope;
+      document.getElementById("scopeLocalBtn").classList.toggle("active", scope === "local");
+      document.getElementById("scopeGlobalBtn").classList.toggle("active", scope === "global");
+      updateBanner();
+      renderListings();
+    }
+
+    function toggleFilters() {
+      const body = document.getElementById("filterBody");
+      const arrow = document.getElementById("filterArrow");
+      body.classList.toggle("hidden");
+      arrow.textContent = body.classList.contains("hidden") ? "▶" : "▼";
+    }
+
+    function resetFilters() {
+      document.getElementById("fBrand").value = "ALL";
+      document.getElementById("fCond").value = "ALL";
+      document.getElementById("fLock").value = "ALL";
+      document.getElementById("fBat").value = "";
+      document.getElementById("fVideo").checked = false;
+      document.getElementById("fClean").checked = true;
+      renderListings();
+    }
+
+    function renderListings() {
+      const container = document.getElementById("listingsContainer");
+      const dict = I18N[state.lang] || I18N.en;
+
+      const fBrand = document.getElementById("fBrand").value;
+      const fCond = document.getElementById("fCond").value;
+      const fLock = document.getElementById("fLock").value;
+      const fBat = parseInt(document.getElementById("fBat").value, 10) || 0;
+      const fVideo = document.getElementById("fVideo").checked;
+      const fClean = document.getElementById("fClean").checked;
+
+      const filtered = state.listings.filter(item => {
+        // Scope & trade compliance check
+        if (state.scope === "local") {
+          if (item.country !== state.userCountry) return false;
+        } else {
+          if (item.country !== state.userCountry && !item.intl) return false;
+          if (!isTradeAllowed(item.country, state.userCountry)) return false;
+        }
+
+        if (fBrand !== "ALL" && item.brand !== fBrand) return false;
+        if (fCond !== "ALL" && item.cond !== fCond) return false;
+        if (fLock !== "ALL" && item.lock !== fLock) return false;
+        if (item.bat < fBat) return false;
+        if (fVideo && !item.video) return false;
+        if (fClean && !item.clean) return false;
+        return true;
+      });
+
+      document.getElementById("foundCount").textContent = filtered.length;
+      container.innerHTML = filtered.map(item => buildPhoneCardHTML(item, dict)).join("");
+    }
+
+    function buildPhoneCardHTML(item, dict) {
+      const landed = calculateLandedCost(item, state.userCountry);
+      const isFav = state.favorites.includes(item.id);
+      const flagMap = { UA: "🇺🇦", US: "🇺🇸", PL: "🇵🇱", DE: "🇩🇪", GB: "🇬🇧" };
+
+      let logisticsHTML = "";
+      if (landed.isCrossBorder) {
+        logisticsHTML = `
+          <div class="logistics-box">
+            <div class="logistics-row">
+              <span>🚚 ${dict.ship_label} (${flagMap[item.country]} → ${flagMap[state.userCountry]}, ~${landed.eta} ${dict.days})</span>
+              <span>+${formatMoney(landed.shipUsd)}</span>
+            </div>
+            <div class="logistics-row">
+              <span>🏛️ ${dict.duty_label}</span>
+              <span>+${formatMoney(landed.dutyUsd)}</span>
+            </div>
+            <div class="logistics-row">
+              <span>${dict.total_landed}</span>
+              <span style="color:#34d399;">${formatMoney(landed.totalUsd)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="phone-card">
+          <div class="phone-top">
+            <div>
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">
+                ${flagMap[item.country] || "🌍"} ${item.city} • ID #${item.id}
+              </div>
+              <div class="phone-title">${item.model}</div>
+            </div>
+            <div class="phone-price">
+              <div class="price-main">${formatMoney(item.priceUsd)}</div>
+              <div class="price-sub">≈ $${item.priceUsd} USD</div>
+            </div>
+          </div>
+
+          <div class="tags">
+            <span class="tag ok">✓ ${item.lock.toUpperCase()}</span>
+            <span class="tag">🔋 ${item.bat}%</span>
+            <span class="tag">${item.origin}</span>
+            <span class="tag">IMEI •••• ${item.imeiLast4}</span>
+            ${item.clean ? `<span class="tag ok">🛡️ Clean</span>` : `<span class="tag warn">⚠️ MDM/Lock</span>`}
+            ${item.video ? `<span class="tag ok">🎥 Video OK</span>` : ``}
+          </div>
+
+          ${logisticsHTML}
+
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="contactSeller('${item.seller}', '${item.model}')">
+              ${dict.contact_seller} (${item.seller})
+            </button>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(${item.id})">
+              ${isFav ? "❤️" : "🤍"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFav(id) {
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter(x => x !== id);
+      } else {
+        state.favorites.push(id);
+      }
+      renderListings();
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      const container = document.getElementById("favContainer");
+      const dict = I18N[state.lang] || I18N.en;
+      const favItems = state.listings.filter(x => state.favorites.includes(x.id));
+      if (!favItems.length) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">—</div>`;
+        return;
+      }
+      container.innerHTML = favItems.map(item => buildPhoneCardHTML(item, dict)).join("");
+    }
+
+    function contactSeller(handle, model) {
+      showToast(`Telegram: ${handle} (${model})`);
+    }
+
+    // =========================================================================
+    // 6. FREEMIUM MONETIZATION & TELEGRAM-STYLE PAYMENT GATEWAY
+    // =========================================================================
+    function updateQuotaUI() {
+      const dict = I18N[state.lang] || I18N.en;
+      const pill = document.getElementById("quotaStatusPill");
+      const sellerCountry = document.getElementById("sCountry").value;
+
+      if (state.userPostsCount === 0) {
+        pill.className = "quota-pill";
+        pill.textContent = dict.free_quota;
+      } else {
+        pill.className = "quota-pill paid";
+        pill.textContent = sellerCountry === "UA" ? dict.paid_quota_ua : dict.paid_quota_world;
+      }
+    }
+
+    function handlePublishClick() {
+      const model = document.getElementById("sModel").value.trim();
+      const priceUsd = parseFloat(document.getElementById("sPriceUsd").value);
+      const city = document.getElementById("sCity").value.trim() || "Kyiv";
+      const imei = document.getElementById("sImei").value.trim();
+
+      if (!model || !priceUsd || priceUsd <= 0) {
+        showToast("⚠️ Укажите модель и цену в USD");
+        return;
+      }
+
+      const newListing = {
+        id: Math.floor(105 + Math.random() * 890),
+        country: document.getElementById("sCountry").value,
+        city,
+        brand: document.getElementById("sBrand").value,
+        model,
+        cond: document.getElementById("sCond").value,
+        priceUsd,
+        origin: document.getElementById("sOrigin").value,
+        lock: document.getElementById("sLock").value,
+        imeiLast4: imei.length >= 4 ? imei.slice(-4) : "8841",
+        bat: parseInt(document.getElementById("sBat").value, 10) || 95,
+        clean: document.getElementById("sClean").value === "true",
+        video: document.getElementById("sVideo").checked,
+        intl: document.getElementById("sIntl").value === "true",
+        seller: document.getElementById("sSeller").value.trim() || "@verified_user"
+      };
+
+      // 1st post is FREE for everyone
+      if (state.userPostsCount === 0) {
+        finalizePublish(newListing);
+      } else {
+        // 2nd+ post triggers region-aware Telegram-style checkout
+        state.pendingListing = newListing;
+        openPaymentModal(newListing.country);
+      }
+    }
+
+    function openPaymentModal(sellerCountry) {
+      const list = document.getElementById("paymentMethodsList");
+      const isUA = sellerCountry === "UA";
+      const priceLabel = isUA ? "20 ₴" : formatMoney(1, state.currency) + " ($1 USD)";
+
+      document.getElementById("payModalDesc").textContent =
+        isUA
+          ? "Первое объявление было бесплатным. Стоимость следующей публикации для Украины — 20 ₴:"
+          : `First listing was free. Fee for next listing is ${priceLabel}:`;
+
+      const methods = isUA
+        ? [
+            { id: "mono", icon: "🐈", title: "Monobank / Приват24 / Карта UA", sub: "Мгновенная оплата Apple Pay / Google Pay", price: "20 ₴" },
+            { id: "stars", icon: "⭐", title: "Telegram Stars", sub: "Встроенная оплата в 1 клик", price: "15 Stars" },
+            { id: "ton", icon: "💎", title: "TON / USDT (Crypto Wallet)", sub: "Без комиссии через @wallet", price: "0.18 TON" }
+          ]
+        : [
+            { id: "stars", icon: "⭐", title: "Telegram Stars", sub: "Instant 1-tap Telegram checkout", price: "50 Stars" },
+            { id: "card", icon: "💳", title: "Apple Pay / Google Pay / Card", sub: "Stripe Global Checkout", price: priceLabel },
+            { id: "paypal", icon: "🅿️", title: "PayPal", sub: "Buyer & Seller protection", price: "$1.00 USD" },
+            { id: "ton", icon: "💎", title: "TON / USDT (TRC-20)", sub: "Borderless crypto payment", price: "1.00 USDT" }
+          ];
+
+      state.selectedPaymentMethod = methods[0].id;
+      list.innerHTML = methods.map((m, idx) => `
+        <div class="pay-option ${idx === 0 ? "selected" : ""}" onclick="selectPayMethod(this, '${m.id}')">
+          <div class="pay-left">
+            <span class="pay-icon">${m.icon}</span>
+            <div>
+              <div style="font-size:13px; font-weight:700;">${m.title}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${m.sub}</div>
+            </div>
+          </div>
+          <strong style="font-size:13px; color:#34d399;">${m.price}</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("paymentModal").classList.add("open");
+    }
+
+    function selectPayMethod(el, methodId) {
+      state.selectedPaymentMethod = methodId;
+      document.querySelectorAll(".pay-option").forEach(opt => opt.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentModal").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "paymentModal") closePaymentModal();
+    }
+
+    function confirmSimulatedPayment() {
+      if (!state.pendingListing) return;
+      closePaymentModal();
+      finalizePublish(state.pendingListing);
+      state.pendingListing = null;
+    }
+
+    function finalizePublish(listing) {
+      state.listings.unshift(listing);
+      state.userPostsCount += 1;
+      document.getElementById("sModel").value = "";
+      document.getElementById("sPriceUsd").value = "";
+      document.getElementById("sImei").value = "";
+      updateQuotaUI();
+      switchTab("search");
+      renderListings();
+      showToast("✅ Объявление успешно опубликовано!");
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION & INIT
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.getElementById(`nav-${tab}`).classList.add("active");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    document.getElementById("langSelect").addEventListener("change", e => {
+      state.lang = e.target.value;
+      applyTranslations();
+    });
+
+    document.getElementById("currencySelect").addEventListener("change", e => {
+      state.currency = e.target.value;
+      updateBanner();
+      renderListings();
+      renderFavorites();
+    });
+
+    document.getElementById("userCountrySelect").addEventListener("change", e => {
+      state.userCountry = e.target.value;
+      // Auto-suggest currency for convenience
+      const mapCur = { UA: "UAH", US: "USD", PL: "PLN", DE: "EUR", GB: "USD" };
+      state.currency = mapCur[state.userCountry] || "USD";
+      document.getElementById("currencySelect").value = state.currency;
+      updateBanner();
+      renderListings();
+    });
+
+    // Boot
+    applyTranslations();
+  </script>
+</body>
+</html>
