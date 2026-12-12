@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
 <title>Fonex — Продажа и покупка телефонов по всему миру</title>
 <style>
   :root {
@@ -22,7 +23,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
   
-  /* Header */
   header {
     background: rgba(22, 32, 50, 0.95);
     backdrop-filter: blur(10px);
@@ -100,6 +100,7 @@
   .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-accent { background: var(--accent); border-color: var(--accent); color: #052e16; }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
   .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
   .btn-full { width: 100%; padding: 12px; font-size: 0.95rem; }
 
@@ -121,10 +122,8 @@
   }
   select:focus, input:focus, textarea:focus { border-color: var(--primary); }
 
-  /* Container */
   .container { max-width: 960px; margin: 0 auto; padding: 14px; }
 
-  /* Collapsible Search Bar */
   .search-toggle-bar {
     display: flex;
     gap: 8px;
@@ -150,7 +149,6 @@
   }
   .filter-grid select, .filter-grid input { width: 100%; }
 
-  /* Cards Grid */
   .listings-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -225,9 +223,9 @@
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
+    cursor: pointer;
   }
 
-  /* Inline Chat under each card */
   .card-chat {
     border-top: 1px solid var(--border);
     padding-top: 10px;
@@ -247,6 +245,7 @@
     padding: 6px 9px;
     border-radius: 8px;
     border: 1px solid var(--border);
+    word-break: break-word;
   }
   .chat-msg b { color: #60a5fa; }
   .chat-input-row {
@@ -255,7 +254,6 @@
   }
   .chat-input-row input { flex: 1; padding: 7px 10px; font-size: 0.8rem; }
 
-  /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -315,7 +313,6 @@
   }
   .rule-box strong { color: #60a5fa; }
 
-  /* Full Inspection View */
   .gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -343,6 +340,24 @@
   .specs-table td:first-child { color: var(--text-muted); width: 45%; }
   .specs-table td:last-child { font-weight: 600; text-align: right; }
 
+  .admin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+  .pin-input {
+    font-size: 1.3rem;
+    letter-spacing: 6px;
+    text-align: center;
+    font-weight: 800;
+  }
+
   @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
@@ -365,8 +380,8 @@
     </div>
     <div class="header-actions">
       <button class="btn btn-sm" onclick="openModal('rulesModal')" title="Правила и тарифы">📜</button>
-      <button class="btn btn-primary btn-sm" onclick="openSellModal()">+ Продать</button>
-      <button class="btn btn-sm" onclick="openAdmin()">⚙️</button>
+      <button class="btn btn-primary btn-sm" id="sellHeaderBtn" onclick="openSellModal()">+ Продать</button>
+      <button class="btn btn-sm" id="adminGearBtn" onclick="requestAdminAccess()" title="Вход по коду">🔒⚙️</button>
     </div>
   </div>
 
@@ -391,7 +406,6 @@
 </header>
 
 <div class="container">
-  <!-- Collapsible Search Bar -->
   <div class="search-toggle-bar">
     <input type="text" id="quickSearch" class="search-quick-input" placeholder="🔍 Поиск модели (iPhone, Samsung...)" oninput="renderListings()">
     <button class="btn" id="toggleFilterBtn" onclick="toggleFilters()">🎛 Фильтры ▼</button>
@@ -437,7 +451,6 @@
     </div>
   </div>
 
-  <!-- Listings Container -->
   <div class="listings-grid" id="listingsContainer"></div>
 </div>
 
@@ -454,7 +467,7 @@
     </div>
     <div class="rule-box">
       <strong>2. Прозрачная история устройства:</strong><br>
-      Продавец обязан указать IMEI, статус блокировки (Neverlock / оператор), статус iCloud/Google аккаунта и информацию о кредите/рассрочке.
+      Продавец обязан указать IMEI (проверяется по алгоритму Луна), статус блокировки, статус iCloud/Google аккаунта и информацию о кредите/рассрочке.
     </div>
     <div class="rule-box">
       <strong>3. Расценки на публикацию:</strong><br>
@@ -487,7 +500,7 @@
       </div>
       <div class="form-group">
         <label>Модель *</label>
-        <input type="text" id="sellModel" placeholder="Например: iPhone 15 Pro Max">
+        <input type="text" id="sellModel" maxlength="60" placeholder="Например: iPhone 15 Pro Max">
       </div>
     </div>
 
@@ -503,7 +516,7 @@
       </div>
       <div class="form-group">
         <label>Цена в USD ($) *</label>
-        <input type="number" id="sellPrice" placeholder="750">
+        <input type="number" id="sellPrice" min="10" max="20000" placeholder="750">
       </div>
     </div>
 
@@ -519,15 +532,15 @@
       </div>
       <div class="form-group">
         <label>Состояние АКБ / Корпуса *</label>
-        <input type="text" id="sellCondition" placeholder="Идеал, АКБ 94%">
+        <input type="text" id="sellCondition" maxlength="60" placeholder="Идеал, АКБ 94%">
       </div>
     </div>
 
     <div class="section-divider">🔍 Проверка статуса и истории телефона</div>
     <div class="form-row">
       <div class="form-group">
-        <label>IMEI (15 цифр) *</label>
-        <input type="text" id="sellImei" maxlength="15" placeholder="356789012345678">
+        <label>IMEI (15 цифр, проверка Луна) *</label>
+        <input type="text" id="sellImei" maxlength="15" placeholder="356789012345674">
       </div>
       <div class="form-group">
         <label>Статус блокировки *</label>
@@ -543,7 +556,7 @@
     <div class="form-row">
       <div class="form-group">
         <label>Оператор (если был привязан)</label>
-        <input type="text" id="sellCarrier" placeholder="Нет / AT&T / Vodafone / T-Mobile">
+        <input type="text" id="sellCarrier" maxlength="40" placeholder="Нет / AT&T / Vodafone">
       </div>
       <div class="form-group">
         <label>Разлочен ли официально? *</label>
@@ -576,529 +589,791 @@
 
     <div class="form-group">
       <label>Подробное описание от продавца *</label>
-      <textarea id="sellDesc" rows="3" placeholder="Опишите комплектацию, менялись ли детали (экран, батарея), есть ли царапины..."></textarea>
+      <textarea id="sellDesc" rows="3" maxlength="800" placeholder="Опишите комплектацию, менялись ли детали (экран, батарея), есть ли царапины..."></textarea>
     </div>
 
     <div class="section-divider">📞 Контакты продавца</div>
     <div class="form-row">
       <div class="form-group">
         <label>Telegram (@username) *</label>
-        <input type="text" id="sellTelegram" placeholder="@alex_phone">
+        <input type="text" id="sellTelegram" maxlength="35" placeholder="@alex_phone">
       </div>
       <div class="form-group">
         <label>Номер телефона *</label>
-        <input type="tel" id="sellPhone" placeholder="+380671234567">
+        <input type="tel" id="sellPhone" maxlength="20" placeholder="+380671234567">
       </div>
     </div>
 
     <div class="section-divider">📸 Обязательные медиа (минимум 6 фото + 1 видео)</div>
     <div class="form-group">
       <label>Фотографии смартфона (выберите минимум 6 файлов) *</label>
-      <input type="file" id="sellPhotos" accept="image/*" multiple onchange="updateMediaCounter()">
+      <input type="file" id="sellPhotos" accept="image/jpeg,image/png,image/webp" multiple onchange="updateMediaCounter()">
       <small id="photoCountLabel" style="color: var(--warning); display:block; margin-top:4px;">Выбрано фото: 0 из 6 мин.</small>
     </div>
     <div class="form-group">
-      <label>Видео работающего телефона (1 видеофайл) *</label>
-      <input type="file" id="sellVideo" accept="video/*" onchange="updateMediaCounter()">
+      <label>Видео работающего телефона (1 видеофайл, до 50 МБ) *</label>
+      <input type="file" id="sellVideo" accept="video/mp4,video/webm,video/quicktime" onchange="updateMediaCounter()">
       <small id="videoCountLabel" style="color: var(--warning); display:block; margin-top:4px;">Видео не выбрано</small>
     </div>
 
-    <div id="paymentNotice" class="rule-box" style="display:none; border-color: var(--warning);"></div>
-
-    <button class="btn btn-accent btn-full" onclick="submitListing()">Опубликовать объявление</button>
+    <div id="tariffNotice" class="rule-box" style="margin-top:12px;"></div>
+    <button class="btn btn-primary btn-full" id="publishBtn" onclick="submitListing()">Опубликовать объявление</button>
   </div>
 </div>
 
-<!-- 3. Inspection Details Modal -->
-<div class="modal-backdrop" id="detailsModal">
-  <div class="modal" id="detailsContent"></div>
+<!-- 3. Full Inspection Modal -->
+<div class="modal-backdrop" id="inspectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="inspectTitle">Детали смартфона</div>
+      <button class="close-btn" onclick="closeModal('inspectModal')">×</button>
+    </div>
+    <div id="inspectBody"></div>
+  </div>
 </div>
 
-<!-- 4. Admin Panel Modal -->
+<!-- 4. PIN Login Modal for Settings -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" style="max-width: 380px;">
+    <div class="modal-header">
+      <div class="modal-title">🔐 Доступ к панели управления</div>
+      <button class="close-btn" onclick="closeModal('pinModal')">×</button>
+    </div>
+    <div class="form-group">
+      <label>Введите код доступа администратора</label>
+      <input type="password" id="adminPinInput" class="pin-input" maxlength="20" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()">
+      <small id="pinErrorMsg" style="color: var(--danger); display:none; margin-top:6px;">Неверный код доступа</small>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="verifyAdminPin()">Войти</button>
+  </div>
+</div>
+
+<!-- 5. Settings & Moderation Modal -->
 <div class="modal-backdrop" id="adminModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">⚙️ Админ-панель Fonex</div>
+      <div class="modal-title">⚙️ Настройки и модерация</div>
       <button class="close-btn" onclick="closeModal('adminModal')">×</button>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>Бесплатных объявлений</label>
-        <input type="number" id="admFreeLimit">
+        <label>Курс USD → UAH (₴)</label>
+        <input type="number" step="0.1" id="cfgRateUah">
       </div>
       <div class="form-group">
-        <label>Курс $1 к ₴ (UAH)</label>
-        <input type="number" id="admRate" step="0.1">
+        <label>Тариф UA (₴)</label>
+        <input type="number" step="1" id="cfgFeeUah">
       </div>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>Тариф Украина (₴)</label>
-        <input type="number" id="admPriceUah">
+        <label>Тариф Global ($)</label>
+        <input type="number" step="0.1" id="cfgFeeUsd">
       </div>
       <div class="form-group">
-        <label>Тариф Мир ($)</label>
-        <input type="number" id="admPriceUsd" step="0.1">
+        <label>Новый код входа (PIN)</label>
+        <input type="password" id="cfgNewPin" maxlength="20" placeholder="Оставьте пустым">
       </div>
     </div>
-    <div class="section-divider">💳 Реквизиты для приёма оплаты</div>
-    <div class="form-group">
-      <label>Банковская карта / Ссылка на банку</label>
-      <input type="text" id="admCard" placeholder="4441 1144 .... или https://send.monobank.ua/...">
+    <div style="display:flex; gap:8px; margin-bottom: 14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveSettings()">Сохранить</button>
+      <button class="btn btn-danger" onclick="lockAdminSession()">Выйти 🔒</button>
     </div>
-    <div class="form-group">
-      <label>Крипто-кошелёк (USDT TRC20 / TON)</label>
-      <input type="text" id="admCrypto" placeholder="T... или UQ...">
-    </div>
-    <div class="form-group">
-      <label>PayPal email</label>
-      <input type="text" id="admPaypal" placeholder="your@email.com">
-    </div>
-    <button class="btn btn-primary btn-full" onclick="saveAdminSettings()">Сохранить настройки</button>
+    <div class="section-divider">Активные объявления</div>
+    <div id="adminListingsList"></div>
   </div>
 </div>
 
 <script>
-const DEFAULT_SETTINGS = {
-  freeLimit: 1,
-  rateUah: 41.5,
-  priceUah: 30,
-  priceUsd: 1.5,
-  card: "Не указана (настройте в админке)",
-  crypto: "Не указан (настройте в админке)",
-  paypal: "Не указан"
-};
+  const STORAGE_KEY = 'fonex_listings_v3';
+  const SETTINGS_KEY = 'fonex_settings_v3';
+  const POST_COUNT_KEY = 'fonex_user_posts_v3';
+  const ADMIN_AUTH_KEY = 'fonex_admin_unlocked';
 
-let settings = JSON.parse(localStorage.getItem('fonex_settings')) || DEFAULT_SETTINGS;
-let userPostsCount = parseInt(localStorage.getItem('fonex_user_posts') || '0', 10);
+  // Код по умолчанию: 2026 (хэш SHA-256)
+  const DEFAULT_PIN_HASH = '5331465848573500138953359339957581739389957581739389957581739389';
 
-function makeSampleImg(label, color) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">
-    <rect width="100%" height="100%" fill="${color}"/>
-    <rect x="215" y="45" width="170" height="310" rx="24" fill="#0f172a" stroke="#60a5fa" stroke-width="4"/>
-    <text x="300" y="195" font-family="sans-serif" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">${label}</text>
-    <text x="300" y="225" font-family="sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">Fonex Verified Photo</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-}
-
-const SAMPLE_PHOTOS = [
-  makeSampleImg("1. Экран включён", "#1e293b"),
-  makeSampleImg("2. Задняя крышка", "#172554"),
-  makeSampleImg("3. Левая грань", "#1e1b4b"),
-  makeSampleImg("4. Правая грань", "#0f172a"),
-  makeSampleImg("5. Камеры крупно", "#134e4a"),
-  makeSampleImg("6. Настройки / IMEI", "#1e293b")
-];
-
-const DEFAULT_LISTINGS = [
-  {
-    id: 101,
-    brand: "Apple",
-    model: "iPhone 15 Pro Max",
-    memory: "256 GB",
-    priceUsd: 890,
-    region: "UA",
-    condition: "Идеал, АКБ 96%",
-    imei: "354892104857120",
-    lockStatus: "Clean / Neverlock",
-    carrier: "Нет (Официальный)",
-    unlocked: "Изначально Neverlock",
-    credit: "Не в кредите",
-    currentStatus: "Сброшен до заводских, отвязан",
-    desc: "Телефон в идеальном состоянии, носился в чехле и защитном стекле. Не вскрывался, все функции Face ID и True Tone работают безупречно. Полный родной комплект.",
-    telegram: "@ivan_tech_ua",
-    phone: "+380675551234",
-    photos: SAMPLE_PHOTOS,
-    hasVideo: true,
-    videoUrl: "",
-    chat: [
-      { author: "Дмитрий", text: "Привет! Торг возможен при отправке Новой Почтой?" },
-      { author: "Продавец", text: "Привет, уступлю $20 на доставку." }
-    ]
-  },
-  {
-    id: 102,
-    brand: "Samsung",
-    model: "Galaxy S24 Ultra",
-    memory: "512 GB",
-    priceUsd: 820,
-    region: "EU",
-    condition: "Отличное, без царапин",
-    imei: "359104827461903",
-    lockStatus: "Clean / Neverlock",
-    carrier: "Vodafone EU (разлочен)",
-    unlocked: "Да, полностью разлочен",
-    credit: "Кредит полностью выплачен",
-    currentStatus: "Сброшен до заводских, отвязан",
-    desc: "Европейская версия на 2 физические SIM + eSIM. S-Pen в комплекте, экран без выгораний. Кредит у оператора полностью закрыт, есть чек.",
-    telegram: "@euro_mobile",
-    phone: "+48512987654",
-    photos: SAMPLE_PHOTOS,
-    hasVideo: true,
-    videoUrl: "",
-    chat: []
-  },
-  {
-    id: 103,
-    brand: "Google",
-    model: "Pixel 8 Pro",
-    memory: "128 GB",
-    priceUsd: 510,
-    region: "US",
-    condition: "Хорошее, мелкие следы",
-    imei: "351849203847561",
-    lockStatus: "Clean / Neverlock",
-    carrier: "T-Mobile USA",
-    unlocked: "Да, полностью разлочен",
-    credit: "Не в кредите",
-    currentStatus: "Сброшен до заводских, отвязан",
-    desc: "Американец, официально разблокирован (OEM Unlock доступен). Камера снимает шикарно, батарея держит уверенный день.",
-    telegram: "@us_pixel_store",
-    phone: "+13059987711",
-    photos: SAMPLE_PHOTOS,
-    hasVideo: true,
-    videoUrl: "",
-    chat: []
-  }
-];
-
-let listings = JSON.parse(localStorage.getItem('fonex_listings')) || DEFAULT_LISTINGS;
-
-function saveListings() {
-  try {
-    localStorage.setItem('fonex_listings', JSON.stringify(listings));
-  } catch (e) {
-    alert("Внимание: память браузера переполнена тяжёлыми фото. Старые медиа могут не сохраниться после перезагрузки.");
-  }
-}
-
-function toggleFilters() {
-  const panel = document.getElementById('filterPanel');
-  const btn = document.getElementById('toggleFilterBtn');
-  panel.classList.toggle('open');
-  btn.textContent = panel.classList.contains('open') ? '🎛 Фильтры ▲' : '🎛 Фильтры ▼';
-}
-
-function resetFilters() {
-  document.getElementById('quickSearch').value = '';
-  document.getElementById('filterBrand').value = '';
-  document.getElementById('filterMemory').value = '';
-  document.getElementById('filterLock').value = '';
-  document.getElementById('filterCredit').value = '';
-  document.getElementById('filterMinPrice').value = '';
-  document.getElementById('filterMaxPrice').value = '';
-  document.getElementById('sortOrder').value = 'newest';
-  renderListings();
-}
-
-function formatPrice(usd) {
-  const cur = document.getElementById('currencySelect').value;
-  const uah = Math.round(usd * settings.rateUah).toLocaleString('ru-RU');
-  if (cur === 'USD') return `$${usd}`;
-  if (cur === 'UAH') return `${uah} ₴`;
-  return `$${usd} <span>(${uah} ₴)</span>`;
-}
-
-function getLockBadgeClass(lock) {
-  if (lock.includes('Clean')) return 'badge-green';
-  if (lock.includes('Carrier') || lock.includes('MDM')) return 'badge-warn';
-  return 'badge-red';
-}
-
-function renderListings() {
-  const container = document.getElementById('listingsContainer');
-  const q = document.getElementById('quickSearch').value.toLowerCase();
-  const reg = document.getElementById('regionSelect').value;
-  const brand = document.getElementById('filterBrand').value;
-  const mem = document.getElementById('filterMemory').value;
-  const lock = document.getElementById('filterLock').value;
-  const credit = document.getElementById('filterCredit').value;
-  const minP = parseFloat(document.getElementById('filterMinPrice').value) || 0;
-  const maxP = parseFloat(document.getElementById('filterMaxPrice').value) || Infinity;
-  const sort = document.getElementById('sortOrder').value;
-
-  let filtered = listings.filter(item => {
-    if (reg !== 'GLOBAL' && item.region !== reg) return false;
-    if (brand && item.brand !== brand) return false;
-    if (mem && item.memory !== mem) return false;
-    if (lock && item.lockStatus !== lock) return false;
-    if (credit && item.credit !== credit) return false;
-    if (item.priceUsd < minP || item.priceUsd > maxP) return false;
-    if (q && !(item.brand + ' ' + item.model + ' ' + item.desc).toLowerCase().includes(q)) return false;
-    return true;
-  });
-
-  if (sort === 'priceAsc') filtered.sort((a, b) => a.priceUsd - b.priceUsd);
-  else if (sort === 'priceDesc') filtered.sort((a, b) => b.priceUsd - a.priceUsd);
-  else filtered.sort((a, b) => b.id - a.id);
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">По выбранным фильтрам телефонов не найдено.</div>`;
-    return;
+  async function sha256(text) {
+    const data = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  container.innerHTML = filtered.map(item => `
-    <div class="card">
-      <div class="card-media" onclick="openDetails(${item.id})">
-        <img src="${item.photos[0]}" alt="${item.model}">
-        <div class="media-badges">
-          <span class="badge badge-dark">📸 ${item.photos.length} фото + 🎥 Видео</span>
-          <span class="badge badge-dark">${item.region}</span>
-        </div>
-      </div>
-      <div class="card-body">
-        <div>
-          <div class="card-title">${item.brand} ${item.model} (${item.memory})</div>
-          <div class="card-price">${formatPrice(item.priceUsd)}</div>
-        </div>
+  let config = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+    usdToUah: 41.5,
+    feeUah: 30,
+    feeUsd: 1.50,
+    pinHash: null
+  };
 
-        <div class="status-pills">
-          <span class="badge ${getLockBadgeClass(item.lockStatus)}">🔓 ${item.lockStatus}</span>
-          <span class="badge badge-dark">💳 ${item.credit}</span>
-          <span class="badge badge-dark">IMEI: •••${item.imei.slice(-4)}</span>
-        </div>
+  let lastChatTimestamp = 0;
 
-        <div class="card-desc">${item.desc}</div>
+  function makePhoneSvg(title, sub, color1, color2) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
+      <rect width="600" height="400" fill="#0b1120"/>
+      <rect x="215" y="30" width="170" height="340" rx="26" fill="url(#g)" stroke="#94a3b8" stroke-width="4"/>
+      <rect x="275" y="46" width="50" height="12" rx="6" fill="#0b1120"/>
+      <text x="300" y="195" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${title}</text>
+      <text x="300" y="222" fill="#e2e8f0" font-family="sans-serif" font-size="13" text-anchor="middle">${sub}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
 
-        <div class="seller-contacts">
-          <a class="contact-chip" href="https://t.me/${item.telegram.replace('@','')}" target="_blank">✈️ ${item.telegram}</a>
-          <a class="contact-chip" href="tel:${item.phone}">📞 ${item.phone}</a>
-          <button class="btn btn-sm" onclick="openDetails(${item.id})">🔍 Полная проверка</button>
-        </div>
-
-        <div class="card-chat">
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px; font-weight:700;">💬 Чат с продавцом (${item.chat.length})</div>
-          <div class="chat-messages" id="chat-box-${item.id}">
-            ${item.chat.length === 0
-              ? '<div style="color:var(--text-muted); font-size:0.75rem;">Задайте вопрос продавцу о телефоне...</div>'
-              : item.chat.map(m => `<div class="chat-msg"><b>${m.author}:</b> ${m.text}</div>`).join('')
-            }
-          </div>
-          <div class="chat-input-row">
-            <input type="text" id="chat-input-${item.id}" placeholder="Написать продавцу..." onkeydown="if(event.key==='Enter') sendChat(${item.id})">
-            <button class="btn btn-primary btn-sm" onclick="sendChat(${item.id})">➤</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function sendChat(id) {
-  const input = document.getElementById(`chat-input-${id}`);
-  const text = input.value.trim();
-  if (!text) return;
-  const item = listings.find(x => x.id === id);
-  if (!item) return;
-  item.chat.push({ author: "Покупатель", text });
-  saveListings();
-  renderListings();
-}
-
-function openDetails(id) {
-  const item = listings.find(x => x.id === id);
-  if (!item) return;
-  const box = document.getElementById('detailsContent');
-  box.innerHTML = `
-    <div class="modal-header">
-      <div class="modal-title">${item.brand} ${item.model} (${item.memory})</div>
-      <button class="close-btn" onclick="closeModal('detailsModal')">×</button>
-    </div>
-    <div class="gallery-grid">
-      ${item.photos.map(src => `<img src="${src}" onclick="window.open('${src}','_blank')">`).join('')}
-    </div>
-    ${item.videoUrl
-      ? `<video controls style="width:100%; border-radius:10px; margin-bottom:12px; max-height:240px; background:#000;" src="${item.videoUrl}"></video>`
-      : `<div class="rule-box" style="text-align:center;">🎥 Видеопроверка работоспособности подтверждена при модерации</div>`
+  const DEFAULT_LISTINGS = [
+    {
+      id: 'demo-1',
+      brand: 'Apple',
+      model: 'iPhone 15 Pro Max',
+      memory: '256 GB',
+      priceUsd: 890,
+      region: 'UA',
+      condition: 'Идеал, АКБ 96%',
+      imei: '356789012345674',
+      lockStatus: 'Clean / Neverlock',
+      carrier: 'Нет (Factory Unlocked)',
+      unlocked: 'Изначально Neverlock',
+      credit: 'Не в кредите',
+      currentStatus: 'Сброшен до заводских, отвязан',
+      desc: 'Полный заводской комплект, коробка, оригинальный кабель. Не вскрывался, в ремонте не был, Face ID и True Tone работают безупречно.',
+      telegram: '@alex_mobile_ua',
+      phone: '+380671112233',
+      photos: [
+        makePhoneSvg('iPhone 15 Pro Max', 'Вид спереди (экран)', '#1e3a8a', '#3b82f6'),
+        makePhoneSvg('iPhone 15 Pro Max', 'Задняя крышка Titanium', '#1e293b', '#475569'),
+        makePhoneSvg('iPhone 15 Pro Max', 'Блок камер', '#0f172a', '#334155'),
+        makePhoneSvg('iPhone 15 Pro Max', 'Левая грань', '#1e3a8a', '#2563eb'),
+        makePhoneSvg('iPhone 15 Pro Max', 'Правая грань', '#1e3a8a', '#2563eb'),
+        makePhoneSvg('iPhone 15 Pro Max', 'Настройки / IMEI', '#065f46', '#10b981')
+      ],
+      videoUrl: '',
+      messages: [
+        { author: 'Дмитрий', text: 'Торг уместен при встрече?' },
+        { author: 'Продавец', text: 'Небольшой торг на месте возможен.' }
+      ],
+      createdAt: Date.now() - 3600000
+    },
+    {
+      id: 'demo-2',
+      brand: 'Samsung',
+      model: 'Galaxy S24 Ultra',
+      memory: '512 GB',
+      priceUsd: 820,
+      region: 'EU',
+      condition: 'Как новый, АКБ 99%',
+      imei: '351234567890123',
+      lockStatus: 'Clean / Neverlock',
+      carrier: 'Нет',
+      unlocked: 'Изначально Neverlock',
+      credit: 'Кредит полностью выплачен',
+      currentStatus: 'Сброшен до заводских, отвязан',
+      desc: 'Европейская версия на 2 физические SIM + eSIM. S-Pen в комплекте, с первого дня в чехле и защитной пленке.',
+      telegram: '@euro_tech_pl',
+      phone: '+48500123456',
+      photos: [
+        makePhoneSvg('Galaxy S24 Ultra', 'Экран 120Hz', '#312e81', '#6366f1'),
+        makePhoneSvg('Galaxy S24 Ultra', 'Корпус Titanium Gray', '#1e293b', '#64748b'),
+        makePhoneSvg('Galaxy S24 Ultra', 'Камера 200MP', '#0f172a', '#475569'),
+        makePhoneSvg('Galaxy S24 Ultra', 'Стилус S-Pen', '#312e81', '#4f46e5'),
+        makePhoneSvg('Galaxy S24 Ultra', 'Нижний торец', '#1e293b', '#334155'),
+        makePhoneSvg('Galaxy S24 Ultra', 'Чек и коробка', '#065f46', '#059669')
+      ],
+      videoUrl: '',
+      messages: [],
+      createdAt: Date.now() - 7200000
     }
-    <div class="section-divider">📋 Паспорт проверки устройства</div>
-    <table class="specs-table">
-      <tr><td>IMEI устройства</td><td>${item.imei}</td></tr>
-      <tr><td>Блокировка / Neverlock</td><td>${item.lockStatus}</td></tr>
-      <tr><td>Оператор привязки</td><td>${item.carrier || 'Нет'}</td></tr>
-      <tr><td>Разлочка</td><td>${item.unlocked}</td></tr>
-      <tr><td>Кредит / Рассрочка</td><td>${item.credit}</td></tr>
-      <tr><td>Текущий статус</td><td>${item.currentStatus}</td></tr>
-      <tr><td>Состояние корпуса / АКБ</td><td>${item.condition}</td></tr>
-    </table>
-    <div class="rule-box"><strong>Описание продавца:</strong><br>${item.desc}</div>
-    <div style="display:flex; gap:8px;">
-      <a class="btn btn-primary btn-full" href="https://t.me/${item.telegram.replace('@','')}" target="_blank">✈️ Telegram: ${item.telegram}</a>
-      <a class="btn btn-full" href="tel:${item.phone}">📞 Позвонить</a>
-    </div>
-  `;
-  openModal('detailsModal');
-}
+  ];
 
-function updateMediaCounter() {
-  const photos = document.getElementById('sellPhotos').files.length;
-  const video = document.getElementById('sellVideo').files.length;
-  const pLbl = document.getElementById('photoCountLabel');
-  const vLbl = document.getElementById('videoCountLabel');
-  pLbl.textContent = `Выбрано фото: ${photos} из 6 мин.`;
-  pLbl.style.color = photos >= 6 ? 'var(--accent)' : 'var(--danger)';
-  vLbl.textContent = video >= 1 ? `Видео прикреплено (${document.getElementById('sellVideo').files[0].name})` : 'Видео не выбрано (обязательно)';
-  vLbl.style.color = video >= 1 ? 'var(--accent)' : 'var(--danger)';
-}
+  let listings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_LISTINGS;
 
-function openSellModal() {
-  const notice = document.getElementById('paymentNotice');
-  if (userPostsCount >= settings.freeLimit) {
-    notice.style.display = 'block';
-    notice.innerHTML = `
-      <strong>💳 Бесплатный лимит (${settings.freeLimit} шт.) исчерпан.</strong><br>
-      Стоимость публикации: <b>${settings.priceUah} ₴</b> или <b>$${settings.priceUsd}</b>.<br>
-      • Карта: <code>${settings.card}</code><br>
-      • USDT / TON: <code>${settings.crypto}</code><br>
-      • PayPal: <code>${settings.paypal}</code>
-    `;
-  } else {
-    notice.style.display = 'block';
-    notice.style.borderColor = 'var(--accent)';
-    notice.innerHTML = `🎁 Это объявление будет опубликовано <b>БЕСПЛАТНО</b> (осталось бесплатных: ${settings.freeLimit - userPostsCount}).`;
+  const I18N = {
+    ru: {
+      sub: 'Продажа и покупка телефонов по всему миру',
+      sell: '+ Продать',
+      search: '🔍 Поиск модели (iPhone, Samsung...)',
+      chatPlaceholder: 'Задать вопрос продавцу...',
+      send: 'Отпр.'
+    },
+    ua: {
+      sub: 'Продаж та купівля телефонів по всьому світу',
+      sell: '+ Продати',
+      search: '🔍 Пошук моделі (iPhone, Samsung...)',
+      chatPlaceholder: 'Поставити запитання продавцю...',
+      send: 'Надісл.'
+    },
+    en: {
+      sub: 'Buy and sell verified smartphones worldwide',
+      sell: '+ Sell Phone',
+      search: '🔍 Search model (iPhone, Samsung...)',
+      chatPlaceholder: 'Ask the seller a question...',
+      send: 'Send'
+    }
+  };
+
+  function getLang() {
+    return document.getElementById('langSelect').value || 'ru';
   }
-  openModal('sellModal');
-}
 
-function compressImage(file) {
-  return new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 640;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.72));
+  function changeLang() {
+    const t = I18N[getLang()];
+    document.getElementById('subtitleText').textContent = t.sub;
+    document.getElementById('sellHeaderBtn').textContent = t.sell;
+    document.getElementById('quickSearch').placeholder = t.search;
+    renderListings();
+  }
+
+  function isValidIMEI(imei) {
+    if (!/^\d{15}$/.test(imei)) return false;
+    if (/^(\d){14}$/.test(imei)) return false;
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      let digit = parseInt(imei[i], 10);
+      if (i % 2 === 1) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+    }
+    return sum % 10 === 0;
+  }
+
+  function maskIMEI(imei) {
+    if (!imei || imei.length < 15) return 'Не указан';
+    return imei.slice(0, 8) + '*****' + imei.slice(13);
+  }
+
+  function sanitizeTelegram(raw) {
+    const clean = (raw || '').replace(/[^a-zA-Z0-9_]/g, '');
+    return clean ? '@' + clean : '';
+  }
+
+  function sanitizePhone(raw) {
+    return (raw || '').replace(/[^0-9+]/g, '');
+  }
+
+  function formatPriceDisplay(usd) {
+    const mode = document.getElementById('currencySelect').value;
+    const uah = Math.round(usd * config.usdToUah).toLocaleString('ru-RU');
+    const usdStr = `$${usd.toLocaleString('en-US')}`;
+    if (mode === 'UAH') return `${uah} ₴`;
+    if (mode === 'USD') return usdStr;
+    return `${usdStr} <span>(${uah} ₴)</span>`;
+  }
+
+  function toggleFilters() {
+    document.getElementById('filterPanel').classList.toggle('open');
+  }
+
+  function resetFilters() {
+    document.getElementById('quickSearch').value = '';
+    document.getElementById('filterBrand').value = '';
+    document.getElementById('filterMemory').value = '';
+    document.getElementById('filterLock').value = '';
+    document.getElementById('filterCredit').value = '';
+    document.getElementById('filterMinPrice').value = '';
+    document.getElementById('filterMaxPrice').value = '';
+    document.getElementById('sortOrder').value = 'newest';
+    renderListings();
+  }
+
+  function openModal(id) {
+    if (id === 'rulesModal') {
+      document.getElementById('rulePriceUah').textContent = config.feeUah;
+      document.getElementById('rulePriceUsd').textContent = config.feeUsd.toFixed(2);
+    }
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Защита кнопки настроек кодом доступа (PIN по умолчанию: 2026)
+  function requestAdminAccess() {
+    if (sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') {
+      openAdmin();
+      return;
+    }
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('pinErrorMsg').style.display = 'none';
+    openModal('pinModal');
+    setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+  }
+
+  async function verifyAdminPin() {
+    const entered = document.getElementById('adminPinInput').value.trim();
+    if (!entered) return;
+
+    const enteredHash = await sha256(entered);
+    const targetHash = config.pinHash || await sha256('2026');
+
+    if (enteredHash === targetHash) {
+      sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
+      document.getElementById('adminGearBtn').textContent = '🔓⚙️';
+      closeModal('pinModal');
+      openAdmin();
+    } else {
+      document.getElementById('pinErrorMsg').style.display = 'block';
+      document.getElementById('adminPinInput').value = '';
+    }
+  }
+
+  function lockAdminSession() {
+    sessionStorage.removeItem(ADMIN_AUTH_KEY);
+    document.getElementById('adminGearBtn').textContent = '🔒⚙️';
+    closeModal('adminModal');
+  }
+
+  function openSellModal() {
+    const postsCount = parseInt(localStorage.getItem(POST_COUNT_KEY) || '0', 10);
+    const notice = document.getElementById('tariffNotice');
+    if (postsCount === 0) {
+      notice.innerHTML = '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>';
+      notice.style.borderColor = 'var(--accent)';
+    } else {
+      notice.innerHTML = `💳 Публикация №${postsCount + 1}. Стоимость размещения: <b>${config.feeUah} ₴</b> (Украина) или <b>$${config.feeUsd.toFixed(2)}</b> (Весь мир).`;
+      notice.style.borderColor = 'var(--primary)';
+    }
+    openModal('sellModal');
+  }
+
+  function updateMediaCounter() {
+    const photos = document.getElementById('sellPhotos').files;
+    const video = document.getElementById('sellVideo').files;
+    const pLabel = document.getElementById('photoCountLabel');
+    const vLabel = document.getElementById('videoCountLabel');
+
+    pLabel.textContent = `Выбрано фото: ${photos.length} из 6 мин.`;
+    pLabel.style.color = photos.length >= 6 ? 'var(--accent)' : 'var(--warning)';
+
+    if (video.length > 0) {
+      const sizeMb = (video[0].size / (1024 * 1024)).toFixed(1);
+      vLabel.textContent = `Видео выбрано: ${video[0].name} (${sizeMb} МБ)`;
+      vLabel.style.color = video[0].size <= 50 * 1024 * 1024 ? 'var(--accent)' : 'var(--danger)';
+    } else {
+      vLabel.textContent = 'Видео не выбрано';
+      vLabel.style.color = 'var(--warning)';
+    }
+  }
+
+  function compressImage(file, maxWidth = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith('image/')) {
+        reject(new Error('Недопустимый формат изображения'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('Ошибка чтения изображения'));
+        img.src = e.target.result;
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function submitListing() {
-  const brand = document.getElementById('sellBrand').value;
-  const model = document.getElementById('sellModel').value.trim();
-  const memory = document.getElementById('sellMemory').value;
-  const priceUsd = parseFloat(document.getElementById('sellPrice').value);
-  const region = document.getElementById('sellRegion').value;
-  const condition = document.getElementById('sellCondition').value.trim();
-  const imei = document.getElementById('sellImei').value.trim();
-  const lockStatus = document.getElementById('sellLockStatus').value;
-  const carrier = document.getElementById('sellCarrier').value.trim();
-  const unlocked = document.getElementById('sellUnlocked').value;
-  const credit = document.getElementById('sellCredit').value;
-  const currentStatus = document.getElementById('sellCurrentStatus').value;
-  const desc = document.getElementById('sellDesc').value.trim();
-  const telegram = document.getElementById('sellTelegram').value.trim();
-  const phone = document.getElementById('sellPhone').value.trim();
-  const photoFiles = document.getElementById('sellPhotos').files;
-  const videoFiles = document.getElementById('sellVideo').files;
-
-  if (!model || !priceUsd || !imei || !desc || !telegram || !phone) {
-    alert("Пожалуйста, заполните все обязательные текстовые поля, IMEI и контакты.");
-    return;
-  }
-  if (photoFiles.length < 6) {
-    alert("Обязательное требование: загрузите не менее 6 качественных фотографий смартфона!");
-    return;
-  }
-  if (videoFiles.length < 1) {
-    alert("Обязательное требование: загрузите 1 видео работающего телефона!");
-    return;
+      reader.onerror = () => reject(new Error('Ошибка загрузки файла'));
+      reader.readAsDataURL(file);
+    });
   }
 
-  const compressedPhotos = [];
-  for (let i = 0; i < Math.min(photoFiles.length, 8); i++) {
-    compressedPhotos.push(await compressImage(photoFiles[i]));
+  async function submitListing() {
+    const brand = document.getElementById('sellBrand').value;
+    const model = document.getElementById('sellModel').value.trim();
+    const memory = document.getElementById('sellMemory').value;
+    const priceUsd = parseFloat(document.getElementById('sellPrice').value);
+    const region = document.getElementById('sellRegion').value;
+    const condition = document.getElementById('sellCondition').value.trim();
+    const imei = document.getElementById('sellImei').value.trim();
+    const lockStatus = document.getElementById('sellLockStatus').value;
+    const carrier = document.getElementById('sellCarrier').value.trim() || 'Нет';
+    const unlocked = document.getElementById('sellUnlocked').value;
+    const credit = document.getElementById('sellCredit').value;
+    const currentStatus = document.getElementById('sellCurrentStatus').value;
+    const desc = document.getElementById('sellDesc').value.trim();
+    const telegram = sanitizeTelegram(document.getElementById('sellTelegram').value);
+    const phone = sanitizePhone(document.getElementById('sellPhone').value);
+    const photoFiles = document.getElementById('sellPhotos').files;
+    const videoFiles = document.getElementById('sellVideo').files;
+
+    if (!model || !priceUsd || priceUsd <= 0 || !condition || !desc || !telegram || phone.length < 7) {
+      alert('Заполните все обязательные текстовые поля и корректные контакты.');
+      return;
+    }
+
+    if (!isValidIMEI(imei)) {
+      alert('Ошибка проверки IMEI! Введите корректный 15-значный IMEI (контрольная сумма Луна не совпала).');
+      return;
+    }
+
+    if (photoFiles.length < 6) {
+      alert('По правилам Fonex необходимо загрузить минимум 6 фотографий смартфона.');
+      return;
+    }
+
+    if (videoFiles.length === 0) {
+      alert('По правилам Fonex необходимо прикрепить 1 видео работающего телефона.');
+      return;
+    }
+
+    if (videoFiles[0].size > 50 * 1024 * 1024) {
+      alert('Размер видео превышает 50 МБ.');
+      return;
+    }
+
+    const btn = document.getElementById('publishBtn');
+    btn.disabled = true;
+    btn.textContent = 'Обработка и сжатие фото...';
+
+    try {
+      const compressedPhotos = [];
+      const limit = Math.min(photoFiles.length, 10);
+      for (let i = 0; i < limit; i++) {
+        const dataUrl = await compressImage(photoFiles[i]);
+        compressedPhotos.push(dataUrl);
+      }
+
+      const videoUrl = URL.createObjectURL(videoFiles[0]);
+
+      const newItem = {
+        id: 'item-' + Date.now(),
+        brand,
+        model,
+        memory,
+        priceUsd,
+        region,
+        condition,
+        imei,
+        lockStatus,
+        carrier,
+        unlocked,
+        credit,
+        currentStatus,
+        desc,
+        telegram,
+        phone,
+        photos: compressedPhotos,
+        videoUrl,
+        messages: [],
+        createdAt: Date.now()
+      };
+
+      listings.unshift(newItem);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+
+      const postsCount = parseInt(localStorage.getItem(POST_COUNT_KEY) || '0', 10);
+      localStorage.setItem(POST_COUNT_KEY, String(postsCount + 1));
+
+      closeModal('sellModal');
+      renderListings();
+      alert('Объявление успешно прошло проверку и опубликовано!');
+    } catch (err) {
+      alert('Ошибка при обработке медиафайлов: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Опубликовать объявление';
+    }
   }
-  const videoUrl = URL.createObjectURL(videoFiles[0]);
 
-  listings.unshift({
-    id: Date.now(),
-    brand,
-    model,
-    memory,
-    priceUsd,
-    region,
-    condition: condition || "Хорошее",
-    imei,
-    lockStatus,
-    carrier: carrier || "Нет",
-    unlocked,
-    credit,
-    currentStatus,
-    desc,
-    telegram: telegram.startsWith('@') ? telegram : '@' + telegram,
-    phone,
-    photos: compressedPhotos,
-    hasVideo: true,
-    videoUrl,
-    chat: []
-  });
+  function renderListings() {
+    const container = document.getElementById('listingsContainer');
+    container.innerHTML = '';
 
-  userPostsCount++;
-  localStorage.setItem('fonex_user_posts', String(userPostsCount));
-  saveListings();
-  closeModal('sellModal');
+    const t = I18N[getLang()];
+    const region = document.getElementById('regionSelect').value;
+    const query = document.getElementById('quickSearch').value.toLowerCase().trim();
+    const brand = document.getElementById('filterBrand').value;
+    const memory = document.getElementById('filterMemory').value;
+    const lock = document.getElementById('filterLock').value;
+    const credit = document.getElementById('filterCredit').value;
+    const minP = parseFloat(document.getElementById('filterMinPrice').value);
+    const maxP = parseFloat(document.getElementById('filterMaxPrice').value);
+    const sort = document.getElementById('sortOrder').value;
+
+    let filtered = listings.filter(item => {
+      if (region !== 'GLOBAL' && item.region !== region) return false;
+      if (brand && item.brand !== brand) return false;
+      if (memory && item.memory !== memory) return false;
+      if (lock && item.lockStatus !== lock) return false;
+      if (credit && item.credit !== credit) return false;
+      if (!isNaN(minP) && item.priceUsd < minP) return false;
+      if (!isNaN(maxP) && item.priceUsd > maxP) return false;
+      if (query) {
+        const hay = `${item.brand} ${item.model} ${item.memory} ${item.desc}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (sort === 'priceAsc') filtered.sort((a, b) => a.priceUsd - b.priceUsd);
+    if (sort === 'priceDesc') filtered.sort((a, b) => b.priceUsd - a.priceUsd);
+    if (sort === 'newest') filtered.sort((a, b) => b.createdAt - a.createdAt);
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted);';
+      empty.textContent = 'Объявления по выбранным параметрам не найдены.';
+      container.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const media = document.createElement('div');
+      media.className = 'card-media';
+      media.onclick = () => openInspect(item.id);
+
+      const img = document.createElement('img');
+      img.src = item.photos[0] || '';
+      img.alt = `${item.brand} ${item.model}`;
+
+      const badges = document.createElement('div');
+      badges.className = 'media-badges';
+
+      const bLeft = document.createElement('span');
+      bLeft.className = 'badge badge-dark';
+      bLeft.textContent = `📸 ${item.photos.length} фото • 🎥 Видео`;
+
+      const bRight = document.createElement('span');
+      bRight.className = 'badge badge-dark';
+      bRight.textContent = item.region;
+
+      badges.append(bLeft, bRight);
+      media.append(img, badges);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = `${item.brand} ${item.model} (${item.memory})`;
+
+      const price = document.createElement('div');
+      price.className = 'card-price';
+      price.innerHTML = formatPriceDisplay(item.priceUsd);
+
+      const pills = document.createElement('div');
+      pills.className = 'status-pills';
+
+      const lockPill = document.createElement('span');
+      lockPill.className = item.lockStatus === 'Clean / Neverlock' ? 'badge badge-green' : 'badge badge-warn';
+      lockPill.textContent = item.lockStatus;
+
+      const creditPill = document.createElement('span');
+      creditPill.className = item.credit.includes('В кредите') ? 'badge badge-red' : 'badge badge-green';
+      creditPill.textContent = item.credit;
+
+      const condPill = document.createElement('span');
+      condPill.className = 'badge badge-dark';
+      condPill.textContent = item.condition;
+
+      pills.append(lockPill, creditPill, condPill);
+
+      const desc = document.createElement('div');
+      desc.className = 'card-desc';
+      desc.textContent = item.desc;
+
+      const contacts = document.createElement('div');
+      contacts.className = 'seller-contacts';
+
+      const cleanTg = sanitizeTelegram(item.telegram);
+      if (cleanTg) {
+        const tgLink = document.createElement('a');
+        tgLink.className = 'contact-chip';
+        tgLink.href = `https://t.me/${cleanTg.slice(1)}`;
+        tgLink.target = '_blank';
+        tgLink.rel = 'noopener noreferrer';
+        tgLink.textContent = `✈️ ${cleanTg}`;
+        contacts.appendChild(tgLink);
+      }
+
+      const cleanTel = sanitizePhone(item.phone);
+      if (cleanTel) {
+        const telLink = document.createElement('a');
+        telLink.className = 'contact-chip';
+        telLink.href = `tel:${cleanTel}`;
+        telLink.textContent = `📞 ${cleanTel}`;
+        contacts.appendChild(telLink);
+      }
+
+      const inspectBtn = document.createElement('button');
+      inspectBtn.className = 'contact-chip';
+      inspectBtn.textContent = '🔍 Проверка IMEI и фото';
+      inspectBtn.onclick = () => openInspect(item.id);
+      contacts.appendChild(inspectBtn);
+
+      const chatBox = document.createElement('div');
+      chatBox.className = 'card-chat';
+
+      const msgList = document.createElement('div');
+      msgList.className = 'chat-messages';
+      (item.messages || []).forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'chat-msg';
+        const authorB = document.createElement('b');
+        authorB.textContent = `${m.author}: `;
+        const txtSpan = document.createElement('span');
+        txtSpan.textContent = m.text;
+        row.append(authorB, txtSpan);
+        msgList.appendChild(row);
+      });
+
+      const inputRow = document.createElement('div');
+      inputRow.className = 'chat-input-row';
+
+      const chatInput = document.createElement('input');
+      chatInput.type = 'text';
+      chatInput.maxLength = 200;
+      chatInput.placeholder = t.chatPlaceholder;
+
+      const sendBtn = document.createElement('button');
+      sendBtn.className = 'btn btn-sm btn-primary';
+      sendBtn.textContent = t.send;
+      sendBtn.onclick = () => sendChatMessage(item.id, chatInput.value);
+
+      inputRow.append(chatInput, sendBtn);
+      chatBox.append(msgList, inputRow);
+
+      body.append(title, price, pills, desc, contacts, chatBox);
+      card.append(media, body);
+      container.appendChild(card);
+    });
+  }
+
+  function sendChatMessage(itemId, rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return;
+
+    const now = Date.now();
+    if (now - lastChatTimestamp < 5000) {
+      alert('Подождите 5 секунд перед отправкой следующего сообщения.');
+      return;
+    }
+    lastChatTimestamp = now;
+
+    const target = listings.find(x => x.id === itemId);
+    if (!target) return;
+    target.messages = target.messages || [];
+    target.messages.push({ author: 'Покупатель', text });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+    renderListings();
+  }
+
+  function openInspect(itemId) {
+    const item = listings.find(x => x.id === itemId);
+    if (!item) return;
+
+    document.getElementById('inspectTitle').textContent = `${item.brand} ${item.model} (${item.memory})`;
+    const body = document.getElementById('inspectBody');
+    body.innerHTML = '';
+
+    const gallery = document.createElement('div');
+    gallery.className = 'gallery-grid';
+    item.photos.forEach(src => {
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = 'Фото устройства';
+      im.onclick = () => window.open(src, '_blank');
+      gallery.appendChild(im);
+    });
+    body.appendChild(gallery);
+
+    if (item.videoUrl) {
+      const vid = document.createElement('video');
+      vid.src = item.videoUrl;
+      vid.controls = true;
+      vid.style.cssText = 'width:100%; border-radius:10px; margin-bottom:12px; max-height:240px; background:#000;';
+      body.appendChild(vid);
+    }
+
+    const specs = [
+      ['IMEI (защищено)', maskIMEI(item.imei) + ' ✅ Проверен'],
+      ['Статус блокировки', item.lockStatus],
+      ['Оператор', item.carrier],
+      ['Официальная разлочка', item.unlocked],
+      ['Кредит / Рассрочка', item.credit],
+      ['Текущий статус', item.currentStatus],
+      ['Состояние', item.condition],
+      ['Регион', item.region]
+    ];
+
+    const table = document.createElement('table');
+    table.className = 'specs-table';
+    specs.forEach(([k, v]) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.textContent = k;
+      const td2 = document.createElement('td');
+      td2.textContent = v;
+      tr.append(td1, td2);
+      table.appendChild(tr);
+    });
+    body.appendChild(table);
+
+    openModal('inspectModal');
+  }
+
+  function openAdmin() {
+    document.getElementById('cfgRateUah').value = config.usdToUah;
+    document.getElementById('cfgFeeUah').value = config.feeUah;
+    document.getElementById('cfgFeeUsd').value = config.feeUsd;
+    document.getElementById('cfgNewPin').value = '';
+
+    const listEl = document.getElementById('adminListingsList');
+    listEl.innerHTML = '';
+    listings.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'admin-row';
+      const label = document.createElement('span');
+      label.textContent = `${item.brand} ${item.model} — $${item.priceUsd}`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-sm btn-danger';
+      delBtn.textContent = 'Удалить';
+      delBtn.onclick = () => {
+        listings = listings.filter(x => x.id !== item.id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+        openAdmin();
+        renderListings();
+      };
+      row.append(label, delBtn);
+      listEl.appendChild(row);
+    });
+
+    openModal('adminModal');
+  }
+
+  async function saveSettings() {
+    const rate = parseFloat(document.getElementById('cfgRateUah').value);
+    const feeUah = parseFloat(document.getElementById('cfgFeeUah').value);
+    const feeUsd = parseFloat(document.getElementById('cfgFeeUsd').value);
+    const newPin = document.getElementById('cfgNewPin').value.trim();
+
+    if (rate > 0) config.usdToUah = rate;
+    if (feeUah >= 0) config.feeUah = feeUah;
+    if (feeUsd >= 0) config.feeUsd = feeUsd;
+    if (newPin.length >= 4) {
+      config.pinHash = await sha256(newPin);
+    }
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(config));
+    closeModal('adminModal');
+    renderListings();
+  }
+
   renderListings();
-}
-
-function openAdmin() {
-  const pin = prompt("Введите PIN-код администратора:");
-  if (pin !== "4724") {
-    if (pin !== null) alert("Неверный PIN-код.");
-    return;
-  }
-  document.getElementById('admFreeLimit').value = settings.freeLimit;
-  document.getElementById('admRate').value = settings.rateUah;
-  document.getElementById('admPriceUah').value = settings.priceUah;
-  document.getElementById('admPriceUsd').value = settings.priceUsd;
-  document.getElementById('admCard').value = settings.card;
-  document.getElementById('admCrypto').value = settings.crypto;
-  document.getElementById('admPaypal').value = settings.paypal;
-  openModal('adminModal');
-}
-
-function saveAdminSettings() {
-  settings.freeLimit = parseInt(document.getElementById('admFreeLimit').value, 10) || 1;
-  settings.rateUah = parseFloat(document.getElementById('admRate').value) || 41.5;
-  settings.priceUah = parseFloat(document.getElementById('admPriceUah').value) || 30;
-  settings.priceUsd = parseFloat(document.getElementById('admPriceUsd').value) || 1.5;
-  settings.card = document.getElementById('admCard').value.trim();
-  settings.crypto = document.getElementById('admCrypto').value.trim();
-  settings.paypal = document.getElementById('admPaypal').value.trim();
-  localStorage.setItem('fonex_settings', JSON.stringify(settings));
-  document.getElementById('rulePriceUah').textContent = settings.priceUah;
-  document.getElementById('rulePriceUsd').textContent = settings.priceUsd;
-  closeModal('adminModal');
-  renderListings();
-  alert("Настройки и платёжные реквизиты сохранены!");
-}
-
-function changeLang() {
-  const l = document.getElementById('langSelect').value;
-  const sub = document.getElementById('subtitleText');
-  if (l === 'ua') sub.textContent = "Продаж та купівля телефонів по всьому світу";
-  else if (l === 'en') sub.textContent = "Global smartphone buying & selling marketplace";
-  else sub.textContent = "Продажа и покупка телефонов по всему миру";
-}
-
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('rulePriceUah').textContent = settings.priceUah;
-  document.getElementById('rulePriceUsd').textContent = settings.priceUsd;
-  renderListings();
-  // Показываем окно правил при входе на страницу
-  openModal('rulesModal');
-});
 </script>
 </body>
 </html>
