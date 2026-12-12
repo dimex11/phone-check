@@ -6,172 +6,89 @@
 <title>Fonex — Купить и продать телефон по всему миру</title>
 <style>
   :root {
-    --bg: #eef4fb;
-    --card: #ffffff;
-    --input: #f8fafc;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --muted: #64748b;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --accent: #10b981;
-    --gold: #f59e0b;
-    --red: #ef4444;
-    --radius: 14px;
+    --card: #ffffff; --input: #f8fafc; --border: #cbd5e1;
+    --text: #0f172a; --muted: #64748b; --primary: #2563eb;
+    --primary-dark: #1d4ed8; --accent: #10b981; --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #fef3c7 100%); min-height: 100vh; color: var(--text); padding-bottom: 50px; }
-
-  header {
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 14px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-  }
+  header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 14px; position: sticky; top: 0; z-index: 100; }
   .header-inner { max-width: 1040px; margin: 0 auto; }
-  .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .brand-left { display: flex; align-items: center; gap: 10px; }
-  .logo-box {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb, #10b981);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-  }
+  .logo-box { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #10b981); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .brand-name { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 6px; line-height: 1.1; }
   .world-badge { font-size: 0.65rem; background: #dbeafe; color: #1d4ed8; padding: 2px 7px; border-radius: 6px; font-weight: 800; }
+  .cloud-badge { font-size: 0.65rem; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
   .brand-slogan { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
   .actions-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .btn {
-    border: 1px solid var(--border); background: #fff; color: var(--text);
-    padding: 7px 11px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    transition: 0.15s; white-space: nowrap;
-  }
+  .btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 7px 11px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
   .btn:hover { border-color: var(--primary); background: #f8fafc; }
   .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-dark); }
   .btn-full { width: 100%; padding: 11px; font-size: 0.92rem; }
-
   .lang-dropdown { position: relative; }
-  .lang-menu {
-    display: none; position: absolute; right: 0; top: calc(100% + 6px);
-    background: #fff; border: 1px solid var(--border); border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14); min-width: 165px; z-index: 150; overflow: hidden;
-  }
+  .lang-menu { display: none; position: absolute; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px rgba(15,23,42,0.14); min-width: 165px; z-index: 150; overflow: hidden; }
   .lang-menu.open { display: block; }
-  .lang-option {
-    width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #f1f5f9;
-    padding: 9px 13px; font-size: 0.85rem; cursor: pointer; display: flex; justify-content: space-between;
-  }
-  .lang-option:hover { background: #eff6ff; color: var(--primary); font-weight: 600; }
+  .lang-option { width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #f1f5f9; padding: 9px 13px; font-size: 0.85rem; cursor: pointer; }
   .lang-option.active { background: #dbeafe; color: var(--primary-dark); font-weight: 700; }
-
-  .country-bar { margin-top: 8px; display: flex; gap: 8px; }
-  select, input, textarea {
-    background: var(--input); color: var(--text); border: 1px solid var(--border);
-    border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; outline: none;
-  }
+  .country-bar { margin-top: 8px; }
+  select, input, textarea { background: var(--input); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; outline: none; }
   select:focus, input:focus, textarea:focus { border-color: var(--primary); background: #fff; }
-
   .container { max-width: 1040px; margin: 0 auto; padding: 14px; }
   .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .search-row input { flex: 1; background: #fff; }
-
-  .filters-box {
-    display: none; background: #fff; border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-  }
+  .filters-box { display: none; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
   .filters-box.open { display: block; }
   .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; }
   .filters-grid select, .filters-grid input { width: 100%; }
-
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(15,23,42,0.05); }
   .card-img-wrap { position: relative; height: 200px; background: #e2e8f0; cursor: pointer; }
   .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card-badges {
-    position: absolute; bottom: 8px; left: 8px; right: 8px;
-    display: flex; justify-content: space-between; gap: 4px; pointer-events: none;
-  }
+  .card-badges { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 4px; pointer-events: none; }
   .badge { font-size: 0.72rem; padding: 4px 8px; border-radius: 7px; font-weight: 700; }
-  .badge-dark { background: rgba(15, 23, 42, 0.8); color: #fff; }
+  .badge-dark { background: rgba(15,23,42,0.8); color: #fff; }
   .badge-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
   .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
   .badge-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
   .card-body { padding: 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
   .card-title { font-size: 1.06rem; font-weight: 800; }
   .card-price { font-size: 1.18rem; font-weight: 800; color: var(--primary); }
   .card-price small { font-size: 0.85rem; color: var(--accent); font-weight: 700; margin-left: 6px; }
-
   .pills { display: flex; flex-wrap: wrap; gap: 5px; }
-  .desc-box {
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-    padding: 9px 10px; font-size: 0.84rem; line-height: 1.4;
-  }
+  .desc-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; font-size: 0.84rem; line-height: 1.4; }
   .desc-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
-
-  .rating-bar {
-    display: flex; gap: 8px; align-items: center; padding-top: 4px;
-  }
-  .vote-btn {
-    flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.15s;
-  }
+  .rating-bar { display: flex; gap: 8px; padding-top: 4px; }
+  .vote-btn { flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; }
   .vote-like { border-color: #fcd34d; background: #fffbeb; color: #b45309; }
-  .vote-like:hover { background: #fef3c7; }
   .vote-dislike { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
-  .vote-dislike:hover { background: #fee2e2; }
-
   .contacts-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .contact-link {
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
-    padding: 5px 9px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 600;
-  }
-
+  .contact-link { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 5px 9px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 600; }
   .chat-box { border-top: 1px solid #e2e8f0; padding-top: 9px; margin-top: auto; }
   .chat-list { max-height: 95px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
   .chat-item { background: #f1f5f9; padding: 5px 8px; border-radius: 8px; font-size: 0.79rem; }
   .chat-item b { color: var(--primary); }
   .chat-form { display: flex; gap: 5px; }
   .chat-form input { flex: 1; padding: 6px 9px; font-size: 0.8rem; background: #fff; }
-
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center;
-    padding: 12px; overflow-y: auto;
-  }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
   .modal-bg.open { display: flex; }
-  .modal-card {
-    background: #fff; border-radius: 16px; width: 100%; max-width: 540px;
-    max-height: 90vh; overflow-y: auto; padding: 18px;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
-  }
+  .modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 18px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
   .modal-head h3 { font-size: 1.1rem; font-weight: 800; }
   .x-btn { background: none; border: none; font-size: 1.4rem; color: var(--muted); cursor: pointer; }
-
-  .rule-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; font-size: 0.86rem; line-height: 1.45; }
+  .rule-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; font-size: 0.85rem; line-height: 1.45; }
   .f-group { margin-bottom: 10px; }
   .f-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .f-group input, .f-group select, .f-group textarea { width: 100%; }
   .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
   .gallery img { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .video-player { width: 100%; max-height: 280px; border-radius: 10px; background: #000; margin-bottom: 10px; display: block; }
   .spec-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 10px; }
   .spec-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
   .spec-table td:last-child { text-align: right; font-weight: 700; }
+  .sql-box { background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 0.74rem; padding: 10px; border-radius: 8px; overflow-x: auto; white-space: pre; margin: 8px 0; }
 </style>
 </head>
 <body>
@@ -188,7 +105,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">Fonex <span class="world-badge">WORLD</span></div>
+          <div class="brand-name">Fonex <span class="world-badge">WORLD</span> <span class="cloud-badge" id="cloudStatus">Локально</span></div>
           <div class="brand-slogan" id="tSlogan">Купить и продать телефон по всему миру</div>
         </div>
       </div>
@@ -255,31 +172,31 @@
   <div class="grid" id="cardsGrid"></div>
 </div>
 
-<!-- Окно правил -->
+<!-- Правила -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3 id="tRulesTitle">📌 Правила площадки и тарифы</h3>
+      <h3>📌 Правила площадки и тарифы</h3>
       <button class="x-btn" onclick="closeModal('rulesModal')">×</button>
     </div>
-    <div class="rule-item" id="tRule1">
+    <div class="rule-item">
       <b>1. Фото и видео фиксация:</b><br>
-      При подаче объявления обязательно загрузить <b>не менее 6 качественных фото</b> с каждой стороны смартфона + <b>1 видео</b> с включением телефона и демонстрацией его работы.
+      При подаче объявления обязательно загрузить <b>не менее 6 качественных фото</b> с каждой стороны смартфона + <b>1 видео</b> с включением телефона и демонстрацией работы.
     </div>
-    <div class="rule-item" id="tRule2">
-      <b>2. Честное описание и история:</b><br>
-      Указывайте реальное состояние (включая «Смартфон на запчасти»), статус блокировки и описание устройства своими словами.
+    <div class="rule-item">
+      <b>2. Честное описание:</b><br>
+      Указывайте реальное состояние (включая «Смартфон на запчасти») и описание устройства своими словами.
     </div>
-    <div class="rule-item" id="tRule3">
+    <div class="rule-item">
       <b>3. Стоимость подачи объявлений:</b><br>
       • <b>Первое объявление — БЕСПЛАТНО</b>.<br>
-      • Второе и последующие — <b><span id="priceUahShow">30</span> ₴</b> (Украина) или <b>$<span id="priceUsdShow">1.50</span></b> (для других стран в пересчёте на местную валюту: <span id="localFeeShow"></span>).
+      • Второе и последующие — <b><span id="priceUahShow">30</span> ₴</b> (Украина) или <b>$<span id="priceUsdShow">1.50</span></b> (в валюте выбранной страны: <span id="localFeeShow"></span>).
     </div>
-    <button class="btn btn-primary btn-full" onclick="acceptRules()" id="tRulesOk">Понятно, перейти к объявлениям</button>
+    <button class="btn btn-primary btn-full" onclick="acceptRules()">Понятно, перейти к объявлениям</button>
   </div>
 </div>
 
-<!-- Окно подачи объявления -->
+<!-- Подача объявления -->
 <div class="modal-bg" id="sellModal">
   <div class="modal-card">
     <div class="modal-head">
@@ -287,77 +204,40 @@
       <button class="x-btn" onclick="closeModal('sellModal')">×</button>
     </div>
     <div class="f-row">
-      <div class="f-group">
-        <label>Бренд *</label>
-        <select id="sBrand"></select>
-      </div>
-      <div class="f-group">
-        <label>Модель *</label>
-        <input type="text" id="sModel" placeholder="iPhone 15 Pro">
-      </div>
+      <div class="f-group"><label>Бренд *</label><select id="sBrand"></select></div>
+      <div class="f-group"><label>Модель *</label><input type="text" id="sModel" placeholder="iPhone 15 Pro"></div>
     </div>
     <div class="f-row">
       <div class="f-group">
         <label>Память *</label>
-        <select id="sMemory">
-          <option value="64 GB">64 GB</option>
-          <option value="128 GB">128 GB</option>
-          <option value="256 GB" selected>256 GB</option>
-          <option value="512 GB">512 GB</option>
-          <option value="1 TB">1 TB</option>
-        </select>
+        <select id="sMemory"><option>64 GB</option><option>128 GB</option><option selected>256 GB</option><option>512 GB</option><option>1 TB</option></select>
       </div>
-      <div class="f-group">
-        <label>Цена в USD ($) *</label>
-        <input type="number" id="sPrice" placeholder="650">
-      </div>
+      <div class="f-group"><label>Цена в USD ($) *</label><input type="number" id="sPrice" placeholder="650"></div>
     </div>
     <div class="f-row">
       <div class="f-group">
         <label>Состояние *</label>
-        <select id="sCondition">
-          <option value="Новый / Идеал">Новый / Идеал</option>
-          <option value="Хорошее (б/у)">Хорошее (б/у)</option>
-          <option value="Есть следы использования">Есть следы использования</option>
-          <option value="Смартфон на запчасти">Смартфон на запчасти</option>
-        </select>
+        <select id="sCondition"><option>Новый / Идеал</option><option>Хорошее (б/у)</option><option>Есть следы использования</option><option>Смартфон на запчасти</option></select>
       </div>
-      <div class="f-group">
-        <label>Страна продажи *</label>
-        <select id="sCountry"></select>
-      </div>
+      <div class="f-group"><label>Страна продажи *</label><select id="sCountry"></select></div>
     </div>
     <div class="f-row">
       <div class="f-group">
         <label>Блокировка *</label>
-        <select id="sLock">
-          <option value="Neverlock">Neverlock (все SIM)</option>
-          <option value="Carrier Locked">Под оператора</option>
-          <option value="MDM / Bypass">MDM / Обход</option>
-        </select>
+        <select id="sLock"><option value="Neverlock">Neverlock (все SIM)</option><option value="Carrier Locked">Под оператора</option><option value="MDM / Bypass">MDM / Обход</option></select>
       </div>
       <div class="f-group">
         <label>Кредит / Рассрочка *</label>
-        <select id="sCredit">
-          <option value="Не в кредите">Не в кредите</option>
-          <option value="Кредит выплачен">Кредит выплачен</option>
-          <option value="В кредите">В кредите</option>
-        </select>
+        <select id="sCredit"><option>Не в кредите</option><option>Кредит выплачен</option><option>В кредите</option></select>
       </div>
     </div>
     <div class="f-group">
       <label>Описание смартфона от продавца своими словами *</label>
-      <textarea id="sDesc" rows="3" placeholder="Напишите честно своими словами: как держит батарея, менялся ли экран, что в комплекте..."></textarea>
+      <textarea id="sDesc" rows="3" placeholder="Опишите своими словами состояние, батарею, комплект..."></textarea>
     </div>
     <div class="f-row">
-      <div class="f-group">
-        <label>Telegram (@ник) *</label>
-        <input type="text" id="sTg" placeholder="@username">
-      </div>
-      <div class="f-group">
-        <label>Телефон *</label>
-        <input type="tel" id="sPhone" placeholder="+380670000000">
-      </div>
+      <div class="f-group"><label>Telegram (@ник) *</label><input type="text" id="sTg" placeholder="@username"></div>
+      <div class="f-group"><label>Телефон *</label><input type="tel" id="sPhone" placeholder="+380670000000"></div>
     </div>
     <div class="f-group">
       <label>Фото со всех сторон (минимум 6 качественных фото) *</label>
@@ -365,16 +245,16 @@
       <small id="photoHint" style="color:#b45309; font-weight:600;">Выбрано: 0 из 6 мин.</small>
     </div>
     <div class="f-group">
-      <label>Видео включения и работы смартфона (1 видео) *</label>
+      <label>Видео включения и работы смартфона (1 видео, до 25 МБ) *</label>
       <input type="file" id="sVideo" accept="video/*" onchange="checkMedia()">
       <small id="videoHint" style="color:#b45309; font-weight:600;">Видео не выбрано</small>
     </div>
     <div class="rule-item" id="publishFeeNote"></div>
-    <button class="btn btn-primary btn-full" onclick="publishListing()">Опубликовать объявление</button>
+    <button class="btn btn-primary btn-full" id="pubBtn" onclick="publishListing()">Опубликовать объявление</button>
   </div>
 </div>
 
-<!-- Окно детального просмотра -->
+<!-- Детальный просмотр с видеоплеером -->
 <div class="modal-bg" id="viewModal">
   <div class="modal-card">
     <div class="modal-head">
@@ -385,38 +265,62 @@
   </div>
 </div>
 
-<!-- Окно настроек (PIN) -->
+<!-- Настройки, Supabase и Резервное копирование -->
 <div class="modal-bg" id="adminModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>⚙️ Настройки площадки</h3>
+      <h3>⚙️ Настройки, Облако и Бэкап</h3>
       <button class="x-btn" onclick="closeModal('adminModal')">×</button>
     </div>
+
+    <div class="rule-item">
+      <b>☁️ Облачная база Supabase (для общих объявлений и фото):</b>
+      <div class="f-group" style="margin-top:6px;">
+        <label>Supabase Project URL</label>
+        <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co">
+      </div>
+      <div class="f-group">
+        <label>Supabase Anon Public Key</label>
+        <input type="password" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+      </div>
+      <details style="font-size:0.8rem; margin-top:4px;">
+        <summary style="cursor:pointer; color:var(--primary); font-weight:700;">Показать SQL-код для создания таблицы в Supabase</summary>
+        <div class="sql-box" id="sqlCodeBox">create table if not exists fonex_listings (
+  id bigint primary key,
+  data jsonb not null,
+  created_at timestamptz default now()
+);
+alter table fonex_listings enable row level security;
+create policy "public_all" on fonex_listings for all using (true) with check (true);
+insert into storage.buckets (id, name, public) values ('fonex-media', 'fonex-media', true) on conflict do nothing;
+create policy "public_media" on storage.objects for all using (bucket_id = 'fonex-media') with check (bucket_id = 'fonex-media');</div>
+      </details>
+    </div>
+
+    <div class="rule-item">
+      <b>💾 Резервная копия (JSON):</b>
+      <div class="f-row" style="margin-top:8px;">
+        <button class="btn" onclick="exportBackup()">📥 Скачать JSON</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">📤 Загрузить JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+
     <div class="f-row">
-      <div class="f-group">
-        <label>Тариф Украина (₴)</label>
-        <input type="number" id="cfgUah">
-      </div>
-      <div class="f-group">
-        <label>Тариф Мир ($)</label>
-        <input type="number" step="0.1" id="cfgUsd">
-      </div>
+      <div class="f-group"><label>Тариф Украина (₴)</label><input type="number" id="cfgUah"></div>
+      <div class="f-group"><label>Тариф Мир ($)</label><input type="number" step="0.1" id="cfgUsd"></div>
     </div>
     <div class="f-group">
       <label>Новый PIN-код (оставьте пустым, чтобы не менять)</label>
       <input type="password" id="cfgPin" placeholder="Новый PIN">
     </div>
-    <button class="btn btn-primary btn-full" onclick="saveAdmin()" style="margin-bottom:8px;">Сохранить настройки</button>
+    <button class="btn btn-primary btn-full" onclick="saveAdmin()" style="margin-bottom:8px;">Сохранить и подключить</button>
     <button class="btn btn-full" onclick="lockAdmin()">🔒 Выйти из настроек</button>
   </div>
 </div>
 
 <script>
-const BRANDS = [
-  'Apple', 'Samsung', 'Google Pixel', 'Xiaomi', 'OnePlus', 'Motorola',
-  'Nothing', 'Sony', 'Asus', 'Realme', 'Oppo', 'Vivo',
-  'Honor', 'Huawei', 'Nokia', 'ZTE', 'Tecno', 'Infinix'
-];
+const BRANDS = ['Apple','Samsung','Google Pixel','Xiaomi','OnePlus','Motorola','Nothing','Sony','Asus','Realme','Oppo','Vivo','Honor','Huawei','Nokia','ZTE','Tecno','Infinix'];
 
 const COUNTRIES = [
   { code: 'ALL', name: '🌍 Весь мир (USD $)', cur: '$', rate: 1 },
@@ -428,260 +332,161 @@ const COUNTRIES = [
   { code: 'CZ', name: '🇨🇿 Чехия (CZK Kč)', cur: 'Kč', rate: 23.5 },
   { code: 'CA', name: '🇨🇦 Канада (CAD C$)', cur: 'C$', rate: 1.38 },
   { code: 'TR', name: '🇹🇷 Турция (TRY ₺)', cur: '₺', rate: 34.5 },
-  { code: 'KZ', name: '🇰🇿 Казахстан (KZT ₸)', cur: '₸', rate: 495 },
-  { code: 'ES', name: '🇪🇸 Испания (EUR €)', cur: '€', rate: 0.94 },
-  { code: 'IT', name: '🇮🇹 Италия (EUR €)', cur: '€', rate: 0.94 }
+  { code: 'KZ', name: '🇰🇿 Казахстан (KZT ₸)', cur: '₸', rate: 495 }
 ];
 
 const LANGS = {
-  ru: {
-    label: 'Русский',
-    slogan: 'Купить и продать телефон по всему миру',
-    rulesBtn: '📜 Правила',
-    sellBtn: '+ Продать',
-    langBtn: '🌐 Языки ▾',
-    filterBtn: '🎛 Фильтры',
-    resetBtn: '✖ Сбросить',
-    searchPh: '🔍 Поиск модели (iPhone, Samsung...)',
-    descTitle: 'Описание от продавца своими словами:',
-    photosWord: 'фото',
-    videoWord: 'видео',
-    writePh: 'Вопрос продавцу...'
-  },
-  uk: {
-    label: 'Українська',
-    slogan: 'Купити та продати телефон по всьому світу',
-    rulesBtn: '📜 Правила',
-    sellBtn: '+ Продати',
-    langBtn: '🌐 Мови ▾',
-    filterBtn: '🎛 Фільтри',
-    resetBtn: '✖ Скинути',
-    searchPh: '🔍 Пошук моделі (iPhone, Samsung...)',
-    descTitle: 'Опис від продавця своїми словами:',
-    photosWord: 'фото',
-    videoWord: 'відео',
-    writePh: 'Питання продавцю...'
-  },
-  en: {
-    label: 'English',
-    slogan: 'Buy and sell phones worldwide',
-    rulesBtn: '📜 Rules',
-    sellBtn: '+ Sell',
-    langBtn: '🌐 Languages ▾',
-    filterBtn: '🎛 Filters',
-    resetBtn: '✖ Reset',
-    searchPh: '🔍 Search model (iPhone, Samsung...)',
-    descTitle: 'Seller description in own words:',
-    photosWord: 'photos',
-    videoWord: 'video',
-    writePh: 'Ask seller...'
-  },
-  pl: {
-    label: 'Polski',
-    slogan: 'Kupuj i sprzedawaj telefony na całym świecie',
-    rulesBtn: '📜 Zasady',
-    sellBtn: '+ Sprzedaj',
-    langBtn: '🌐 Języki ▾',
-    filterBtn: '🎛 Filtry',
-    resetBtn: '✖ Resetuj',
-    searchPh: '🔍 Szukaj modelu...',
-    descTitle: 'Opis sprzedawcy własnymi słowami:',
-    photosWord: 'zdjęć',
-    videoWord: 'wideo',
-    writePh: 'Zapytaj sprzedawcę...'
-  },
-  de: {
-    label: 'Deutsch',
-    slogan: 'Handys weltweit kaufen und verkaufen',
-    rulesBtn: '📜 Regeln',
-    sellBtn: '+ Verkaufen',
-    langBtn: '🌐 Sprachen ▾',
-    filterBtn: '🎛 Filter',
-    resetBtn: '✖ Zurücksetzen',
-    searchPh: '🔍 Modell suchen...',
-    descTitle: 'Beschreibung des Verkäufers:',
-    photosWord: 'Fotos',
-    videoWord: 'Video',
-    writePh: 'Frage an Verkäufer...'
-  }
+  ru: { label: 'Русский', slogan: 'Купить и продать телефон по всему миру', rulesBtn: '📜 Правила', sellBtn: '+ Продать', langBtn: '🌐 Языки ▾', filterBtn: '🎛 Фильтры', resetBtn: '✖ Сбросить', searchPh: '🔍 Поиск модели (iPhone, Samsung...)', descTitle: 'Описание от продавца своими словами:', photosWord: 'фото', videoWord: 'видео', writePh: 'Вопрос продавцу...' },
+  uk: { label: 'Українська', slogan: 'Купити та продати телефон по всьому світу', rulesBtn: '📜 Правила', sellBtn: '+ Продати', langBtn: '🌐 Мови ▾', filterBtn: '🎛 Фільтри', resetBtn: '✖ Скинути', searchPh: '🔍 Пошук моделі...', descTitle: 'Опис від продавця своїми словами:', photosWord: 'фото', videoWord: 'відео', writePh: 'Питання продавцю...' },
+  en: { label: 'English', slogan: 'Buy and sell phones worldwide', rulesBtn: '📜 Rules', sellBtn: '+ Sell', langBtn: '🌐 Languages ▾', filterBtn: '🎛 Filters', resetBtn: '✖ Reset', searchPh: '🔍 Search model...', descTitle: 'Seller description in own words:', photosWord: 'photos', videoWord: 'video', writePh: 'Ask seller...' },
+  pl: { label: 'Polski', slogan: 'Kupuj i sprzedawaj telefony na całym świecie', rulesBtn: '📜 Zasady', sellBtn: '+ Sprzedaj', langBtn: '🌐 Języki ▾', filterBtn: '🎛 Filtry', resetBtn: '✖ Resetuj', searchPh: '🔍 Szukaj modelu...', descTitle: 'Opis sprzedawcy własnymi słowami:', photosWord: 'zdjęć', videoWord: 'wideo', writePh: 'Zapytaj sprzedawcę...' },
+  de: { label: 'Deutsch', slogan: 'Handys weltweit kaufen und verkaufen', rulesBtn: '📜 Regeln', sellBtn: '+ Verkaufen', langBtn: '🌐 Sprachen ▾', filterBtn: '🎛 Filter', resetBtn: '✖ Zurücksetzen', searchPh: '🔍 Modell suchen...', descTitle: 'Beschreibung des Verkäufers:', photosWord: 'Fotos', videoWord: 'Video', writePh: 'Frage an Verkäufer...' }
 };
 
-function makeDemoSvg(text, bg1, bg2) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><rect x="220" y="55" width="160" height="290" rx="24" fill="#0f172a" stroke="#fff" stroke-width="4"/><text x="300" y="205" fill="#fff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${text}</text></svg>`;
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+function makeDemoSvg(text, c1, c2) {
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><rect x="220" y="55" width="160" height="290" rx="24" fill="#0f172a" stroke="#fff" stroke-width="4"/><text x="300" y="205" fill="#fff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${text}</text></svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(s);
 }
 
 const DEFAULT_ITEMS = [
-  {
-    id: 101,
-    brand: 'Apple',
-    model: 'iPhone 15 Pro Max',
-    memory: '256 GB',
-    priceUSD: 890,
-    condition: 'Новый / Идеал',
-    country: 'UA',
-    lock: 'Neverlock',
-    credit: 'Не в кредите',
-    desc: 'Телефон свой, носил всегда в чехле и защитном стекле. Ничего не крутилось и не менялось, батарея 95%. В комплекте коробка и родной кабель.',
-    tg: 'alex_mobile_ua',
-    phone: '+380671234567',
-    likes: 14,
-    dislikes: 0,
-    photos: [
-      makeDemoSvg('iPhone 15 Pro Max', '#2563eb', '#10b981'),
-      makeDemoSvg('Экран без царапин', '#1d4ed8', '#3b82f6'),
-      makeDemoSvg('Задняя крышка', '#0f766e', '#14b8a6'),
-      makeDemoSvg('Грань 1', '#334155', '#64748b'),
-      makeDemoSvg('Грань 2', '#334155', '#64748b'),
-      makeDemoSvg('Камеры и коробка', '#1e40af', '#6366f1')
-    ],
-    hasVideo: true,
-    chat: [{ author: 'Игорь', text: 'Торг уместен при встрече?' }]
-  },
-  {
-    id: 102,
-    brand: 'Samsung',
-    model: 'Galaxy S24 Ultra',
-    memory: '512 GB',
-    priceUSD: 820,
-    condition: 'Хорошее (б/у)',
-    country: 'PL',
-    lock: 'Neverlock',
-    credit: 'Кредит выплачен',
-    desc: 'Европейская версия на 2 физ. SIM + eSIM. Стилус работает идеально, на нижней рамке есть микро-точка от чехла. Любые проверки.',
-    tg: 'marek_tech',
-    phone: '+48501234567',
-    likes: 9,
-    dislikes: 1,
-    photos: [
-      makeDemoSvg('Galaxy S24 Ultra', '#7c3aed', '#2563eb'),
-      makeDemoSvg('Дисплей 120Hz', '#4f46e5', '#06b6d4'),
-      makeDemoSvg('Задняя панель', '#1e293b', '#475569'),
-      makeDemoSvg('Торцы корпуса', '#334155', '#64748b'),
-      makeDemoSvg('Стилус S-Pen', '#2563eb', '#0284c7'),
-      makeDemoSvg('Комплект', '#059669', '#10b981')
-    ],
-    hasVideo: true,
-    chat: []
-  },
-  {
-    id: 103,
-    brand: 'Google Pixel',
-    model: 'Pixel 8 Pro (разбит экран)',
-    memory: '128 GB',
-    priceUSD: 210,
-    condition: 'Смартфон на запчасти',
-    country: 'DE',
-    lock: 'Neverlock',
-    credit: 'Не в кредите',
-    desc: 'Продаю на запчасти или под замену дисплейного модуля. Плата чистая, от аккаунта отвязан, камеры и динамики полностью рабочие.',
-    tg: 'berlin_parts',
-    phone: '+491701234567',
-    likes: 6,
-    dislikes: 0,
-    photos: [
-      makeDemoSvg('Pixel 8 Pro Запчасти', '#ea580c', '#dc2626'),
-      makeDemoSvg('Трещина стекла', '#991b1b', '#ef4444'),
-      makeDemoSvg('Задняя часть', '#334155', '#475569'),
-      makeDemoSvg('Боковые кнопки', '#475569', '#64748b'),
-      makeDemoSvg('Блок камер', '#1e293b', '#334155'),
-      makeDemoSvg('Лоток SIM', '#0f172a', '#334155')
-    ],
-    hasVideo: true,
-    chat: []
-  }
+  { id: 101, brand: 'Apple', model: 'iPhone 15 Pro Max', memory: '256 GB', priceUSD: 890, condition: 'Новый / Идеал', country: 'UA', lock: 'Neverlock', credit: 'Не в кредите', desc: 'Телефон свой, носил в чехле и защитном стекле. Не вскрывался, АКБ 95%. В комплекте коробка и кабель.', tg: 'alex_mobile_ua', phone: '+380671234567', likes: 14, dislikes: 0, photos: [makeDemoSvg('iPhone 15 Pro Max','#2563eb','#10b981'), makeDemoSvg('Экран','#1d4ed8','#3b82f6'), makeDemoSvg('Задняя панель','#0f766e','#14b8a6'), makeDemoSvg('Грань 1','#334155','#64748b'), makeDemoSvg('Грань 2','#334155','#64748b'), makeDemoSvg('Камеры','#1e40af','#6366f1')], videoUrl: '', hasVideo: true, chat: [{ author: 'Игорь', text: 'Торг уместен?' }] },
+  { id: 102, brand: 'Google Pixel', model: 'Pixel 8 Pro (разбит экран)', memory: '128 GB', priceUSD: 210, condition: 'Смартфон на запчасти', country: 'DE', lock: 'Neverlock', credit: 'Не в кредите', desc: 'Продаю на запчасти или под замену экрана. Плата чистая, от аккаунта отвязан, камеры рабочие.', tg: 'berlin_parts', phone: '+491701234567', likes: 6, dislikes: 0, photos: [makeDemoSvg('Pixel 8 Pro Запчасти','#ea580c','#dc2626'), makeDemoSvg('Трещина стекла','#991b1b','#ef4444'), makeDemoSvg('Корпус','#334155','#475569'), makeDemoSvg('Кнопки','#475569','#64748b'), makeDemoSvg('Камеры','#1e293b','#334155'), makeDemoSvg('Лоток SIM','#0f172a','#334155')], videoUrl: '', hasVideo: true, chat: [] }
 ];
 
 let state = {
-  lang: 'ru',
-  items: [],
-  votes: {},
-  myPostsCount: 0,
-  feeUah: 30,
-  feeUsd: 1.5,
-  pin: '2026',
-  adminUnlocked: false,
-  lastChatTime: 0
+  lang: 'ru', items: [], votes: {}, myPostsCount: 0,
+  feeUah: 30, feeUsd: 1.5, pin: '2026', adminUnlocked: false,
+  sbUrl: '', sbKey: '', lastChatTime: 0
 };
+
+let sessionVideos = {}; // Хранит Blob URL видео в текущей сессии, если облако не подключено
 
 function loadState() {
   try {
-    const saved = localStorage.getItem('fonex_v3_state');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      state = Object.assign(state, parsed);
-    }
+    const raw = localStorage.getItem('fonex_v4_state');
+    if (raw) state = Object.assign(state, JSON.parse(raw));
   } catch (e) {}
-  if (!Array.isArray(state.items) || state.items.length === 0) {
-    state.items = DEFAULT_ITEMS;
-  }
-  const savedLang = localStorage.getItem('fonex_lang');
-  if (savedLang && LANGS[savedLang]) {
-    state.lang = savedLang;
-  } else {
-    state.lang = 'ru';
-  }
+  if (!Array.isArray(state.items) || state.items.length === 0) state.items = DEFAULT_ITEMS;
+  state.lang = localStorage.getItem('fonex_lang') || 'ru';
+  if (!LANGS[state.lang]) state.lang = 'ru';
 }
 
-function saveState() {
+function saveLocal() {
   try {
-    localStorage.setItem('fonex_v3_state', JSON.stringify({
-      items: state.items,
-      votes: state.votes,
-      myPostsCount: state.myPostsCount,
-      feeUah: state.feeUah,
-      feeUsd: state.feeUsd,
-      pin: state.pin
+    localStorage.setItem('fonex_v4_state', JSON.stringify({
+      items: state.items, votes: state.votes, myPostsCount: state.myPostsCount,
+      feeUah: state.feeUah, feeUsd: state.feeUsd, pin: state.pin,
+      sbUrl: state.sbUrl, sbKey: state.sbKey
     }));
+  } catch (e) {}
+}
+
+function isCloudReady() {
+  return state.sbUrl && state.sbUrl.startsWith('http') && state.sbKey && state.sbKey.length > 15;
+}
+
+async function syncFromCloud() {
+  const badge = document.getElementById('cloudStatus');
+  if (!isCloudReady()) {
+    badge.textContent = 'Локально';
+    badge.style.background = '#f1f5f9';
+    badge.style.color = '#475569';
+    return;
+  }
+  badge.textContent = '☁️ Синхронизация...';
+  try {
+    const res = await fetch(state.sbUrl.replace(/\/$/, '') + '/rest/v1/fonex_listings?select=data&order=id.desc', {
+      headers: { 'apikey': state.sbKey, 'Authorization': 'Bearer ' + state.sbKey }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0) {
+      state.items = rows.map(r => r.data);
+      saveLocal();
+      renderListings();
+    }
+    badge.textContent = '☁️ Supabase Online';
+    badge.style.background = '#dcfce7';
+    badge.style.color = '#166534';
   } catch (e) {
-    alert('Память браузера заполнена. Удалите старые объявления с большими фото.');
+    badge.textContent = '⚠️ Ошибка облака';
+    badge.style.background = '#fee2e2';
+    badge.style.color = '#991b1b';
   }
 }
 
-function initSelectors() {
+async function pushItemToCloud(item) {
+  if (!isCloudReady()) return;
+  try {
+    await fetch(state.sbUrl.replace(/\/$/, '') + '/rest/v1/fonex_listings', {
+      method: 'POST',
+      headers: {
+        'apikey': state.sbKey,
+        'Authorization': 'Bearer ' + state.sbKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({ id: item.id, data: item })
+    });
+  } catch (e) {}
+}
+
+async function deleteItemFromCloud(id) {
+  if (!isCloudReady()) return;
+  try {
+    await fetch(state.sbUrl.replace(/\/$/, '') + '/rest/v1/fonex_listings?id=eq.' + id, {
+      method: 'DELETE',
+      headers: { 'apikey': state.sbKey, 'Authorization': 'Bearer ' + state.sbKey }
+    });
+  } catch (e) {}
+}
+
+async function uploadFileToCloud(file, path) {
+  if (!isCloudReady()) return null;
+  try {
+    const baseUrl = state.sbUrl.replace(/\/$/, '');
+    const res = await fetch(baseUrl + '/storage/v1/object/fonex-media/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': state.sbKey,
+        'Authorization': 'Bearer ' + state.sbKey,
+        'Content-Type': file.type || 'application/octet-stream',
+        'x-upsert': 'true'
+      },
+      body: file
+    });
+    if (!res.ok) return null;
+    return baseUrl + '/storage/v1/object/public/fonex-media/' + path;
+  } catch (e) {
+    return null;
+  }
+}
+
+function initUI() {
   const cSel = document.getElementById('countrySelect');
   const sCountry = document.getElementById('sCountry');
   COUNTRIES.forEach(c => {
-    const opt1 = document.createElement('option');
-    opt1.value = c.code;
-    opt1.textContent = c.name;
-    cSel.appendChild(opt1);
-
-    if (c.code !== 'ALL') {
-      const opt2 = document.createElement('option');
-      opt2.value = c.code;
-      opt2.textContent = c.name;
-      sCountry.appendChild(opt2);
-    }
+    const o1 = new Option(c.name, c.code);
+    cSel.add(o1);
+    if (c.code !== 'ALL') sCountry.add(new Option(c.name, c.code));
   });
   cSel.value = 'UA';
 
   const fBrand = document.getElementById('fBrand');
   const sBrand = document.getElementById('sBrand');
-  const allOpt = document.createElement('option');
-  allOpt.value = '';
-  allOpt.textContent = 'Все бренды (' + BRANDS.length + ')';
-  fBrand.appendChild(allOpt);
-
+  fBrand.add(new Option('Все бренды (' + BRANDS.length + ')', ''));
   BRANDS.forEach(b => {
-    const o1 = document.createElement('option');
-    o1.value = b;
-    o1.textContent = b;
-    fBrand.appendChild(o1);
-
-    const o2 = document.createElement('option');
-    o2.value = b;
-    o2.textContent = b;
-    sBrand.appendChild(o2);
+    fBrand.add(new Option(b, b));
+    sBrand.add(new Option(b, b));
   });
 
-  const langMenu = document.getElementById('langMenu');
+  const menu = document.getElementById('langMenu');
   Object.keys(LANGS).forEach(code => {
     const btn = document.createElement('button');
     btn.className = 'lang-option' + (state.lang === code ? ' active' : '');
     btn.textContent = LANGS[code].label;
     btn.onclick = () => setLang(code);
-    langMenu.appendChild(btn);
+    menu.appendChild(btn);
   });
 }
 
@@ -690,11 +495,7 @@ function setLang(code) {
   state.lang = code;
   localStorage.setItem('fonex_lang', code);
   document.getElementById('langMenu').classList.remove('open');
-
-  document.querySelectorAll('.lang-option').forEach(el => {
-    el.classList.toggle('active', el.textContent === LANGS[code].label);
-  });
-
+  document.querySelectorAll('.lang-option').forEach(el => el.classList.toggle('active', el.textContent === LANGS[code].label));
   const t = LANGS[code];
   document.getElementById('tSlogan').textContent = t.slogan;
   document.getElementById('tRulesBtn').textContent = t.rulesBtn;
@@ -706,67 +507,42 @@ function setLang(code) {
   renderListings();
 }
 
-function toggleLangMenu(e) {
-  e.stopPropagation();
-  document.getElementById('langMenu').classList.toggle('open');
-}
-
-document.addEventListener('click', () => {
-  document.getElementById('langMenu').classList.remove('open');
-});
-
-function toggleFilters() {
-  document.getElementById('filtersBox').classList.toggle('open');
-}
+function toggleLangMenu(e) { e.stopPropagation(); document.getElementById('langMenu').classList.toggle('open'); }
+document.addEventListener('click', () => document.getElementById('langMenu').classList.remove('open'));
+function toggleFilters() { document.getElementById('filtersBox').classList.toggle('open'); }
 
 function resetFilters() {
-  document.getElementById('qSearch').value = '';
-  document.getElementById('fBrand').value = '';
-  document.getElementById('fMemory').value = '';
-  document.getElementById('fCondition').value = '';
-  document.getElementById('fLock').value = '';
-  document.getElementById('fCredit').value = '';
-  document.getElementById('fMin').value = '';
-  document.getElementById('fMax').value = '';
+  ['qSearch','fBrand','fMemory','fCondition','fLock','fCredit','fMin','fMax'].forEach(id => document.getElementById(id).value = '');
   renderListings();
 }
 
 function getSelectedCountry() {
-  const code = document.getElementById('countrySelect').value;
-  return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+  return COUNTRIES.find(c => c.code === document.getElementById('countrySelect').value) || COUNTRIES[0];
 }
 
 function formatPrice(usd) {
-  const country = getSelectedCountry();
+  const c = getSelectedCountry();
   updateFeeLabels();
-  if (country.code === 'ALL' || country.code === 'US') {
-    const uah = Math.round(usd * 41.5).toLocaleString();
-    return { main: '$' + usd.toLocaleString(), sub: '(' + uah + ' ₴)' };
-  }
-  const localVal = Math.round(usd * country.rate).toLocaleString();
-  return { main: localVal + ' ' + country.cur, sub: '($' + usd.toLocaleString() + ')' };
+  if (c.code === 'ALL' || c.code === 'US') return { main: '$' + usd.toLocaleString(), sub: '(' + Math.round(usd * 41.5).toLocaleString() + ' ₴)' };
+  return { main: Math.round(usd * c.rate).toLocaleString() + ' ' + c.cur, sub: '($' + usd.toLocaleString() + ')' };
 }
 
 function updateFeeLabels() {
-  const country = getSelectedCountry();
+  const c = getSelectedCountry();
   document.getElementById('priceUahShow').textContent = state.feeUah;
   document.getElementById('priceUsdShow').textContent = state.feeUsd.toFixed(2);
-  const localFee = (state.feeUsd * country.rate).toFixed(2) + ' ' + country.cur;
+  const localFee = (state.feeUsd * c.rate).toFixed(2) + ' ' + c.cur;
   document.getElementById('localFeeShow').textContent = localFee;
-
-  const feeNote = document.getElementById('publishFeeNote');
-  if (state.myPostsCount === 0) {
-    feeNote.innerHTML = '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>';
-  } else {
-    feeNote.innerHTML = '💳 Стоимость публикации: <b>' + state.feeUah + ' ₴</b> или <b>$' + state.feeUsd.toFixed(2) + '</b> (' + localFee + ')';
-  }
+  const note = document.getElementById('publishFeeNote');
+  note.innerHTML = state.myPostsCount === 0
+    ? '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>'
+    : '💳 Стоимость публикации: <b>' + state.feeUah + ' ₴</b> или <b>$' + state.feeUsd.toFixed(2) + '</b> (' + localFee + ')';
 }
 
 function renderListings() {
   const grid = document.getElementById('cardsGrid');
   grid.innerHTML = '';
   const t = LANGS[state.lang];
-
   const q = document.getElementById('qSearch').value.trim().toLowerCase();
   const brand = document.getElementById('fBrand').value;
   const mem = document.getElementById('fMemory').value;
@@ -777,7 +553,7 @@ function renderListings() {
   const maxP = parseFloat(document.getElementById('fMax').value);
   const cCode = document.getElementById('countrySelect').value;
 
-  const filtered = state.items.filter(item => {
+  const list = state.items.filter(item => {
     if (cCode !== 'ALL' && item.country !== cCode) return false;
     if (brand && item.brand !== brand) return false;
     if (mem && item.memory !== mem) return false;
@@ -790,39 +566,35 @@ function renderListings() {
     return true;
   });
 
-  if (filtered.length === 0) {
+  if (list.length === 0) {
     const empty = document.createElement('div');
     empty.style.cssText = 'background:#fff; padding:24px; border-radius:14px; text-align:center; grid-column:1/-1; border:1px solid #cbd5e1;';
-    empty.textContent = 'По выбранным фильтрам объявлений пока нет. Попробуйте выбрать «Весь мир» или сбросить фильтры.';
+    empty.textContent = 'Объявлений не найдено. Попробуйте выбрать «Весь мир» или сбросить фильтры.';
     grid.appendChild(empty);
     return;
   }
 
-  filtered.forEach(item => {
+  list.forEach(item => {
     const card = document.createElement('div');
     card.className = 'card';
 
     const imgWrap = document.createElement('div');
     imgWrap.className = 'card-img-wrap';
     imgWrap.onclick = () => openDetails(item.id);
-
     const img = document.createElement('img');
     img.src = item.photos[0];
     img.alt = item.model;
 
     const badges = document.createElement('div');
     badges.className = 'card-badges';
-
-    const bMedia = document.createElement('span');
-    bMedia.className = 'badge badge-dark';
-    bMedia.textContent = '📸 ' + item.photos.length + ' ' + t.photosWord + (item.hasVideo ? ' + 🎥 ' + t.videoWord : '');
-
+    const b1 = document.createElement('span');
+    b1.className = 'badge badge-dark';
+    b1.textContent = '📸 ' + item.photos.length + ' ' + t.photosWord + (item.hasVideo ? ' + 🎥 ' + t.videoWord : '');
     const cObj = COUNTRIES.find(c => c.code === item.country);
-    const bCountry = document.createElement('span');
-    bCountry.className = 'badge badge-dark';
-    bCountry.textContent = cObj ? cObj.name.split(' ')[0] + ' ' + item.country : item.country;
-
-    badges.append(bMedia, bCountry);
+    const b2 = document.createElement('span');
+    b2.className = 'badge badge-dark';
+    b2.textContent = cObj ? cObj.name.split(' ')[0] + ' ' + item.country : item.country;
+    badges.append(b1, b2);
     imgWrap.append(img, badges);
 
     const body = document.createElement('div');
@@ -842,19 +614,15 @@ function renderListings() {
 
     const pills = document.createElement('div');
     pills.className = 'pills';
-
     const pCond = document.createElement('span');
     pCond.className = 'badge ' + (item.condition === 'Смартфон на запчасти' ? 'badge-red' : 'badge-green');
     pCond.textContent = item.condition;
-
     const pLock = document.createElement('span');
     pLock.className = 'badge ' + (item.lock === 'Neverlock' ? 'badge-green' : 'badge-amber');
     pLock.textContent = item.lock;
-
     const pCred = document.createElement('span');
     pCred.className = 'badge badge-amber';
     pCred.textContent = item.credit;
-
     pills.append(pCond, pLock, pCred);
 
     const descBox = document.createElement('div');
@@ -866,71 +634,62 @@ function renderListings() {
     dTxt.textContent = item.desc;
     descBox.append(dLbl, dTxt);
 
-    // Оценки: золотые звёзды с улыбкой и пальцем вверх / красные с перевёрнутой улыбкой и пальцем вниз
     const ratingBar = document.createElement('div');
     ratingBar.className = 'rating-bar';
-
     const likeBtn = document.createElement('button');
     likeBtn.className = 'vote-btn vote-like';
     likeBtn.textContent = '⭐😊👍 ' + item.likes;
     likeBtn.onclick = () => voteItem(item.id, 'like');
-
     const dislikeBtn = document.createElement('button');
     dislikeBtn.className = 'vote-btn vote-dislike';
     dislikeBtn.textContent = '🌟🙃👎 ' + item.dislikes;
     dislikeBtn.onclick = () => voteItem(item.id, 'dislike');
-
     ratingBar.append(likeBtn, dislikeBtn);
 
     const contacts = document.createElement('div');
     contacts.className = 'contacts-row';
     const cleanTg = String(item.tg || '').replace(/[^a-zA-Z0-9_]/g, '');
     const cleanPhone = String(item.phone || '').replace(/[^0-9+]/g, '');
-
     if (cleanTg) {
-      const aTg = document.createElement('a');
-      aTg.className = 'contact-link';
-      aTg.href = 'https://t.me/' + cleanTg;
-      aTg.target = '_blank';
-      aTg.rel = 'noopener noreferrer';
-      aTg.textContent = '✈️ @' + cleanTg;
-      contacts.appendChild(aTg);
+      const a = document.createElement('a');
+      a.className = 'contact-link';
+      a.href = 'https://t.me/' + cleanTg;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '✈️ @' + cleanTg;
+      contacts.appendChild(a);
     }
     if (cleanPhone) {
-      const aPh = document.createElement('a');
-      aPh.className = 'contact-link';
-      aPh.href = 'tel:' + cleanPhone;
-      aPh.textContent = '📞 ' + cleanPhone;
-      contacts.appendChild(aPh);
+      const a = document.createElement('a');
+      a.className = 'contact-link';
+      a.href = 'tel:' + cleanPhone;
+      a.textContent = '📞 ' + cleanPhone;
+      contacts.appendChild(a);
     }
 
-    // Мини-чат
     const chatBox = document.createElement('div');
     chatBox.className = 'chat-box';
     const chatList = document.createElement('div');
     chatList.className = 'chat-list';
-    (item.chat || []).forEach(msg => {
-      const mDiv = document.createElement('div');
-      mDiv.className = 'chat-item';
+    (item.chat || []).forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'chat-item';
       const b = document.createElement('b');
-      b.textContent = msg.author + ': ';
-      const sp = document.createElement('span');
-      sp.textContent = msg.text;
-      mDiv.append(b, sp);
-      chatList.appendChild(mDiv);
+      b.textContent = m.author + ': ';
+      const s = document.createElement('span');
+      s.textContent = m.text;
+      d.append(b, s);
+      chatList.appendChild(d);
     });
-
     const chatForm = document.createElement('div');
     chatForm.className = 'chat-form';
-    const cInput = document.createElement('input');
-    cInput.type = 'text';
-    cInput.placeholder = t.writePh;
-    const cBtn = document.createElement('button');
-    cBtn.className = 'btn';
-    cBtn.textContent = '➤';
-    cBtn.onclick = () => sendChat(item.id, cInput);
-    chatForm.append(cInput, cBtn);
-
+    const inp = document.createElement('input');
+    inp.placeholder = t.writePh;
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = '➤';
+    btn.onclick = () => sendChat(item.id, inp);
+    chatForm.append(inp, btn);
     chatBox.append(chatList, chatForm);
 
     body.append(title, price, pills, descBox, ratingBar, contacts, chatBox);
@@ -939,64 +698,56 @@ function renderListings() {
   });
 }
 
-function voteItem(id, type) {
+async function voteItem(id, type) {
   const item = state.items.find(x => x.id === id);
-  if (!item) return;
-  const prev = state.votes[id];
-  if (prev === type) return;
-  if (prev === 'like') item.likes = Math.max(0, item.likes - 1);
-  if (prev === 'dislike') item.dislikes = Math.max(0, item.dislikes - 1);
+  if (!item || state.votes[id] === type) return;
+  if (state.votes[id] === 'like') item.likes = Math.max(0, item.likes - 1);
+  if (state.votes[id] === 'dislike') item.dislikes = Math.max(0, item.dislikes - 1);
   if (type === 'like') item.likes += 1;
   if (type === 'dislike') item.dislikes += 1;
   state.votes[id] = type;
-  saveState();
+  saveLocal();
   renderListings();
+  await pushItemToCloud(item);
 }
 
-function sendChat(id, inputEl) {
-  const txt = inputEl.value.trim();
+async function sendChat(id, inp) {
+  const txt = inp.value.trim();
   if (!txt) return;
-  const now = Date.now();
-  if (now - state.lastChatTime < 3000) {
-    alert('Подождите 3 секунды перед отправкой следующего сообщения.');
-    return;
-  }
+  if (Date.now() - state.lastChatTime < 3000) { alert('Подождите 3 секунды.'); return; }
   const item = state.items.find(x => x.id === id);
   if (!item) return;
   item.chat.push({ author: 'Покупатель', text: txt });
-  state.lastChatTime = now;
-  inputEl.value = '';
-  saveState();
+  state.lastChatTime = Date.now();
+  inp.value = '';
+  saveLocal();
   renderListings();
+  await pushItemToCloud(item);
 }
 
 function checkMedia() {
-  const pCount = document.getElementById('sPhotos').files.length;
-  const vCount = document.getElementById('sVideo').files.length;
-  const pHint = document.getElementById('photoHint');
-  const vHint = document.getElementById('videoHint');
-
-  pHint.textContent = 'Выбрано: ' + pCount + ' из 6 мин.';
-  pHint.style.color = pCount >= 6 ? '#15803d' : '#b45309';
-
-  vHint.textContent = vCount > 0 ? 'Видео прикреплено ✓' : 'Видео не выбрано';
-  vHint.style.color = vCount > 0 ? '#15803d' : '#b45309';
+  const p = document.getElementById('sPhotos').files.length;
+  const v = document.getElementById('sVideo').files.length;
+  const ph = document.getElementById('photoHint');
+  const vh = document.getElementById('videoHint');
+  ph.textContent = 'Выбрано: ' + p + ' из 6 мин.';
+  ph.style.color = p >= 6 ? '#15803d' : '#b45309';
+  vh.textContent = v > 0 ? 'Видео прикреплено ✓' : 'Видео не выбрано';
+  vh.style.color = v > 0 ? '#15803d' : '#b45309';
 }
 
-function compressImage(file) {
+function compressToBlob(file) {
   return new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 720;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.72));
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, 720 / img.width);
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(blob => resolve({ blob, dataUrl: c.toDataURL('image/jpeg', 0.72) }), 'image/jpeg', 0.75);
       };
       img.src = e.target.result;
     };
@@ -1020,48 +771,57 @@ async function publishListing() {
   const videoFiles = Array.from(document.getElementById('sVideo').files);
 
   if (!model || isNaN(priceUSD) || priceUSD <= 0 || !desc || (!tg && !phone)) {
-    alert('Заполните все обязательные поля, описание своими словами и контакты.');
+    alert('Заполните все обязательные поля, описание и контакты.');
     return;
   }
   if (photosFiles.length < 6) {
-    alert('По правилам площадки необходимо загрузить минимум 6 качественных фото со всех сторон.');
+    alert('Загрузите минимум 6 качественных фото со всех сторон.');
     return;
   }
   if (videoFiles.length < 1) {
-    alert('По правилам площадки необходимо прикрепить 1 видео включения и работы смартфона.');
+    alert('Прикрепите 1 видео включения и работы смартфона.');
+    return;
+  }
+  if (videoFiles[0].size > 25 * 1024 * 1024) {
+    alert('Размер видео не должен превышать 25 МБ.');
     return;
   }
 
-  const compressedPhotos = [];
+  const btn = document.getElementById('pubBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Загрузка медиа...';
+
+  const id = Date.now();
+  const photoUrls = [];
   for (let i = 0; i < Math.min(photosFiles.length, 8); i++) {
-    compressedPhotos.push(await compressImage(photosFiles[i]));
+    const comp = await compressToBlob(photosFiles[i]);
+    const cloudUrl = await uploadFileToCloud(comp.blob, `${id}_p${i}.jpg`);
+    photoUrls.push(cloudUrl || comp.dataUrl);
   }
 
-  state.items.unshift({
-    id: Date.now(),
-    brand,
-    model,
-    memory,
-    priceUSD,
-    condition,
-    country,
-    lock,
-    credit,
-    desc,
-    tg,
-    phone,
-    likes: 0,
-    dislikes: 0,
-    photos: compressedPhotos,
-    hasVideo: true,
-    chat: []
-  });
+  const videoFile = videoFiles[0];
+  let videoUrl = await uploadFileToCloud(videoFile, `${id}_video.mp4`);
+  if (!videoUrl) {
+    videoUrl = URL.createObjectURL(videoFile);
+    sessionVideos[id] = videoUrl;
+  }
 
+  const newItem = {
+    id, brand, model, memory, priceUSD, condition, country, lock, credit,
+    desc, tg, phone, likes: 0, dislikes: 0,
+    photos: photoUrls, videoUrl: videoUrl.startsWith('http') ? videoUrl : '', hasVideo: true, chat: []
+  };
+
+  state.items.unshift(newItem);
   state.myPostsCount += 1;
-  saveState();
+  saveLocal();
+  await pushItemToCloud(newItem);
+
+  btn.disabled = false;
+  btn.textContent = 'Опубликовать объявление';
   closeModal('sellModal');
   renderListings();
-  alert('Объявление опубликовано!');
+  alert('Объявление успешно опубликовано!');
 }
 
 function openDetails(id) {
@@ -1070,6 +830,16 @@ function openDetails(id) {
   document.getElementById('vTitle').textContent = item.brand + ' ' + item.model;
   const body = document.getElementById('vBody');
   body.innerHTML = '';
+
+  const activeVideo = item.videoUrl || sessionVideos[item.id];
+  if (activeVideo) {
+    const vid = document.createElement('video');
+    vid.className = 'video-player';
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.src = activeVideo;
+    body.appendChild(vid);
+  }
 
   const gal = document.createElement('div');
   gal.className = 'gallery';
@@ -1081,19 +851,16 @@ function openDetails(id) {
 
   const tbl = document.createElement('table');
   tbl.className = 'spec-table';
-  const rows = [
+  [
     ['Память', item.memory],
     ['Состояние', item.condition],
     ['Блокировка', item.lock],
     ['Кредит / Рассрочка', item.credit],
-    ['Видео проверки', item.hasVideo ? 'Прикреплено продавцом ✓' : 'Нет']
-  ];
-  rows.forEach(r => {
+    ['Видео проверки', activeVideo ? 'Доступно в плеере выше ✓' : (item.hasVideo ? 'Прикреплено (демо / локальная сессия)' : 'Нет')]
+  ].forEach(r => {
     const tr = document.createElement('tr');
-    const td1 = document.createElement('td');
-    td1.textContent = r[0];
-    const td2 = document.createElement('td');
-    td2.textContent = r[1];
+    const td1 = document.createElement('td'); td1.textContent = r[0];
+    const td2 = document.createElement('td'); td2.textContent = r[1];
     tr.append(td1, td2);
     tbl.appendChild(tr);
   });
@@ -1105,45 +872,73 @@ function openDetails(id) {
   body.append(gal, tbl, desc);
 
   if (state.adminUnlocked) {
-    const delBtn = document.createElement('button');
-    delBtn.className = 'btn btn-full';
-    delBtn.style.cssText = 'margin-top:10px; background:#fee2e2; color:#991b1b; border-color:#fca5a5;';
-    delBtn.textContent = '🗑 Удалить объявление (Админ)';
-    delBtn.onclick = () => {
+    const del = document.createElement('button');
+    del.className = 'btn btn-full';
+    del.style.cssText = 'margin-top:10px; background:#fee2e2; color:#991b1b; border-color:#fca5a5;';
+    del.textContent = '🗑 Удалить объявление (Админ)';
+    del.onclick = async () => {
       state.items = state.items.filter(x => x.id !== id);
-      saveState();
+      saveLocal();
+      await deleteItemFromCloud(id);
       closeModal('viewModal');
       renderListings();
     };
-    body.appendChild(delBtn);
+    body.appendChild(del);
   }
 
   openModal('viewModal');
 }
 
-function openModal(id) {
-  updateFeeLabels();
-  document.getElementById(id).classList.add('open');
+function exportBackup() {
+  const payload = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    items: state.items,
+    feeUah: state.feeUah,
+    feeUsd: state.feeUsd
+  }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fonex-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed.items)) throw new Error('Неверный формат файла');
+      state.items = parsed.items;
+      if (typeof parsed.feeUah === 'number') state.feeUah = parsed.feeUah;
+      if (typeof parsed.feeUsd === 'number') state.feeUsd = parsed.feeUsd;
+      saveLocal();
+      renderListings();
+      if (isCloudReady()) {
+        for (const it of state.items) await pushItemToCloud(it);
+      }
+      alert('Резервная копия успешно восстановлена! Загружено объявлений: ' + state.items.length);
+    } catch (err) {
+      alert('Ошибка чтения JSON-файла: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
 }
 
-function acceptRules() {
-  localStorage.setItem('fonex_rules_seen', '1');
-  closeModal('rulesModal');
-}
+function openModal(id) { updateFeeLabels(); document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function acceptRules() { localStorage.setItem('fonex_rules_seen', '1'); closeModal('rulesModal'); }
 
 function openAdmin() {
   if (!state.adminUnlocked) {
-    const entered = prompt('Введите PIN-код доступа (по умолчанию 2026):');
-    if (entered !== state.pin) {
-      if (entered !== null) alert('Неверный PIN-код');
-      return;
-    }
+    const p = prompt('Введите PIN-код доступа (по умолчанию 2026):');
+    if (p !== state.pin) { if (p !== null) alert('Неверный PIN-код'); return; }
     state.adminUnlocked = true;
   }
+  document.getElementById('sbUrl').value = state.sbUrl || '';
+  document.getElementById('sbKey').value = state.sbKey || '';
   document.getElementById('cfgUah').value = state.feeUah;
   document.getElementById('cfgUsd').value = state.feeUsd;
   document.getElementById('cfgPin').value = '';
@@ -1151,16 +946,19 @@ function openAdmin() {
   renderListings();
 }
 
-function saveAdmin() {
+async function saveAdmin() {
+  state.sbUrl = document.getElementById('sbUrl').value.trim();
+  state.sbKey = document.getElementById('sbKey').value.trim();
   const u = parseFloat(document.getElementById('cfgUah').value);
   const d = parseFloat(document.getElementById('cfgUsd').value);
   const p = document.getElementById('cfgPin').value.trim();
   if (!isNaN(u) && u >= 0) state.feeUah = u;
   if (!isNaN(d) && d >= 0) state.feeUsd = d;
   if (p.length >= 4) state.pin = p;
-  saveState();
+  saveLocal();
   updateFeeLabels();
   closeModal('adminModal');
+  await syncFromCloud();
   alert('Настройки сохранены!');
 }
 
@@ -1171,12 +969,10 @@ function lockAdmin() {
 }
 
 loadState();
-initSelectors();
+initUI();
 setLang(state.lang);
-
-if (!localStorage.getItem('fonex_rules_seen')) {
-  openModal('rulesModal');
-}
+syncFromCloud();
+if (!localStorage.getItem('fonex_rules_seen')) openModal('rulesModal');
 </script>
 </body>
 </html>
