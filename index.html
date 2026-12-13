@@ -274,6 +274,7 @@
     </div>
   </div>
 
+  <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
   <div class="demo-notice">Тестовый режим: объявления, сообщения и настройки доступны только на этом устройстве. Реальные платежи не принимаются.</div>
   <div class="grid" id="cardsGrid"></div>
 </div>
@@ -452,6 +453,27 @@
 </div>
 
 <script>
+const AUTH_URL = 'https://zltjuhxydkeedxniqlsw.supabase.co/functions/v1/telegram-auth';
+let serverProfile = null;
+async function authenticateTelegram() {
+  const status = document.getElementById('authStatus');
+  if (!tgApp || !tgApp.initData) { status.textContent = 'Режим просмотра: для регистрации откройте приложение через Telegram.'; return; }
+  status.textContent = 'Проверка профиля Telegram…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(AUTH_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({initData:tgApp.initData}), signal:controller.signal, cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok || data.success !== true || !data.profile || !data.profile.id) throw new Error('auth');
+    if (data.profile.is_blocked === true) { status.textContent = 'Доступ к серверному профилю ограничен.'; return; }
+    serverProfile = data.profile;
+    status.textContent = '✓ Telegram: профиль подтверждён' + (serverProfile.username ? ' (@' + serverProfile.username + ')' : '');
+    if (serverProfile.username) document.getElementById('sTg').value = '@' + serverProfile.username;
+  } catch (e) {
+    serverProfile = null;
+    status.textContent = 'Не удалось подтвердить профиль. Закройте и заново откройте приложение через Telegram.';
+  } finally { clearTimeout(timeout); }
+}
 const tgApp = window.Telegram && window.Telegram.WebApp;
 const inTelegram = Boolean(tgApp && (tgApp.initData || (tgApp.platform && tgApp.platform !== 'unknown')));
 function tgSupported(version) {
@@ -1396,6 +1418,7 @@ applyTheme();
 initSelectors();
 setLang(state.lang);
 initTelegram();
+authenticateTelegram();
 
 if (!localStorage.getItem('fonex_rules_seen')) {
   openModal('rulesModal');
