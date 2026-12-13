@@ -275,8 +275,8 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Тестовый режим: объявления, сообщения и настройки доступны только на этом устройстве. Реальные платежи не принимаются.</div>
-  <div class="grid" id="cardsGrid"></div>
+  <div class="demo-notice">Облачный тест V6: каталог и черновики на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
 <!-- Окно правил -->
@@ -376,25 +376,25 @@
     <div class="f-row">
       <div class="f-group">
         <label>Telegram (@ник) *</label>
-        <input type="text" id="sTg" placeholder="@username">
+        <input type="text" id="sTg" readonly placeholder="@username">
       </div>
       <div class="f-group">
-        <label>Телефон *</label>
-        <input type="tel" id="sPhone" placeholder="+380670000000">
+        <label>Телефон (пока недоступен)</label>
+        <input type="tel" id="sPhone" disabled placeholder="+380670000000">
       </div>
     </div>
     <div class="f-group">
       <label>Фото со всех сторон (минимум 6 качественных фото) *</label>
-      <input type="file" id="sPhotos" accept="image/*" multiple onchange="checkMedia()">
-      <small id="photoHint" style="color:#b45309; font-weight:600;">Выбрано: 0 из 6 мин.</small>
+      <input type="file" id="sPhotos" disabled accept="image/*" multiple onchange="checkMedia()">
+      <small id="photoHint" style="color:#b45309; font-weight:600;">Загрузка фото пока отключена</small>
     </div>
     <div class="f-group">
       <label>Видео включения и работы смартфона (1 видео) *</label>
-      <input type="file" id="sVideo" accept="video/*" onchange="checkMedia()">
-      <small id="videoHint" style="color:#b45309; font-weight:600;">Видео не выбрано</small>
+      <input type="file" id="sVideo" disabled accept="video/*" onchange="checkMedia()">
+      <small id="videoHint" style="color:#b45309; font-weight:600;">Загрузка видео пока отключена</small>
     </div>
     <div class="rule-item" id="publishFeeNote"></div>
-    <button class="btn btn-primary btn-full" onclick="publishListing()">Опубликовать объявление</button>
+    <button class="btn btn-primary btn-full" onclick="publishListing()">Создать тестовый черновик</button>
   </div>
 </div>
 
@@ -423,7 +423,7 @@
 <div class="modal-bg" id="adminModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>⚙️ Настройки площадки</h3>
+      <h3>⚙️ Локальные тестовые настройки</h3>
       <button class="x-btn" onclick="closeModal('adminModal')">×</button>
     </div>
     <div class="f-row">
@@ -467,6 +467,7 @@ async function authenticateTelegram() {
     if (!response.ok || data.success !== true || !data.profile || !data.profile.id) throw new Error('auth');
     if (data.profile.is_blocked === true) { status.textContent = 'Доступ к серверному профилю ограничен.'; return; }
     serverProfile = data.profile;
+    await refreshCatalog();
     status.textContent = '✓ Telegram: профиль подтверждён' + (serverProfile.username ? ' (@' + serverProfile.username + ')' : '');
     if (serverProfile.username) document.getElementById('sTg').value = '@' + serverProfile.username;
   } catch (e) {
@@ -495,7 +496,7 @@ function askConfirm(message, callback) {
   if (window.confirm(message)) callback();
 }
 function fillTelegramUsername() {
-  const user = inTelegram && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+  const user = serverProfile;
   const field = document.getElementById('sTg');
   if (user && user.username && !field.value.trim()) field.value = '@' + user.username;
 }
@@ -511,7 +512,7 @@ function syncTelegramButtons() {
       if (id) tgApp.BackButton.show(); else tgApp.BackButton.hide();
     }
     if (tgApp.MainButton) {
-      const labels = {sellModal:'Опубликовать объявление', rulesModal:'Понятно', adminModal:'Сохранить настройки', pinModal:'Войти'};
+      const labels = {sellModal:'Создать тестовый черновик', rulesModal:'Понятно', adminModal:'Сохранить настройки', pinModal:'Войти'};
       if (labels[id]) { tgApp.MainButton.setText(labels[id]); tgApp.MainButton.show(); }
       else tgApp.MainButton.hide();
     }
@@ -751,8 +752,8 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem('fonex_v3_state', JSON.stringify({
-      items: state.items,
-      votes: state.votes,
+      items: [],
+      votes: {},
       myPostsCount: state.myPostsCount,
       feeUah: state.feeUah,
       feeUsd: state.feeUsd,
@@ -824,7 +825,7 @@ function onHeaderCountryChange() {
     sCountry.value = code;
     updateSellCurrency();
   }
-  renderListings();
+  refreshCatalog();
 }
 
 function setLang(code) {
@@ -883,8 +884,8 @@ function getSelectedCountry() {
 
 function updateFilterCurrency() {
   const country = getSelectedCountry();
-  document.getElementById('fMin').placeholder = `Цена от (${country.cur})`;
-  document.getElementById('fMax').placeholder = `Цена до (${country.cur})`;
+  document.getElementById('fMin').placeholder = `Цена от (≈ ${country.cur})`;
+  document.getElementById('fMax').placeholder = `Цена до (≈ ${country.cur})`;
 }
 
 function updateSellCurrency() {
@@ -924,8 +925,8 @@ function updateFeeLabels(overrideCountry) {
   document.getElementById('localFeeShow').textContent = localFee;
 
   const feeNote = document.getElementById('publishFeeNote');
-  if (state.myPostsCount === 0) {
-    feeNote.innerHTML = '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>';
+  if (true) {
+    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. Публичная публикация отключена.';
   } else {
     feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
@@ -982,7 +983,7 @@ function renderListings() {
     imgWrap.onclick = () => openDetails(item.id);
 
     const img = document.createElement('img');
-    img.src = item.photos[0];
+    img.src = item.photos[0] || makeDemoSvg("Нет фото", "#334155", "#64748b");
     img.alt = item.model;
 
     const badges = document.createElement('div');
@@ -1007,7 +1008,7 @@ function renderListings() {
     title.className = 'card-title';
     title.textContent = item.brand + ' ' + item.model + ' (' + item.memory + ')';
 
-    const pObj = formatPrice(item.priceUSD, item.country);
+    const pObj = {main: item.price.toLocaleString() + " " + item.currency, sub: ""};
     const price = document.createElement('div');
     price.className = 'card-price';
     price.textContent = pObj.main + ' ';
@@ -1106,7 +1107,7 @@ function renderListings() {
 
     chatBox.append(chatList, chatForm);
 
-    body.append(title, price, pills, descBox, ratingBar, contacts, chatBox);
+    body.append(title, price, pills, descBox, contacts);
     card.append(imgWrap, body);
     grid.appendChild(card);
   });
@@ -1179,74 +1180,71 @@ function compressImage(file) {
   });
 }
 
+const LISTINGS_URL = AUTH_URL.replace(/telegram-auth$/, 'listings-api');
+async function api(action, extra = {}) {
+  if (!serverProfile || !tgApp?.initData) throw new Error('Откройте приложение через Telegram.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(LISTINGS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...extra, action, initData:tgApp.initData}), signal:controller.signal, cache:'no-store'});
+    const data = await res.json();
+    if (res.status === 401) throw new Error('Срок авторизации истёк. Закройте и заново откройте Mini App.');
+    if (!res.ok || data.success !== true) throw new Error('Сервер отклонил запрос: ' + res.status);
+    return data;
+  } finally { clearTimeout(timer); }
+}
+let catalogRequest = 0;
+function mapListing(r) {
+  const c = COUNTRIES.find(c => c.curCode === r.currency);
+  return {id:r.id, brand:r.brand, model:r.model, memory:r.memory, price:Number(r.price), currency:r.currency, priceUSD:Number(r.price)/(c?.rate || 1), country:r.country, condition:r.condition, lock:r.lock_status, credit:r.credit_status, desc:r.description, tg:r.telegram_username, phone:r.phone, photos:[], hasVideo:false, likes:0, dislikes:0, chat:[], status:r.status};
+}
+async function refreshCatalog() {
+  const seq = ++catalogRequest, status = document.getElementById('catalogStatus');
+  state.items = []; renderListings();
+  if (!serverProfile) { status.textContent = 'Каталог доступен после авторизации Telegram.'; return; }
+  status.textContent = 'Загрузка каталога…';
+  try {
+    const country = getSelectedCountry().code;
+    const data = await api('catalog', country === 'ALL' ? {} : {country});
+    if (seq !== catalogRequest) return;
+    state.items = data.listings.map(mapListing); renderListings();
+    status.textContent = 'Облачный каталог: ' + state.items.length + ' (до 50 последних объявлений).';
+  } catch(e) { if (seq === catalogRequest) status.textContent = e.message; }
+}
+async function showMine() {
+  try { const data = await api('my_listings'); showServerList('Мои объявления', data.listings, true); } catch(e) { notify(e.message); }
+}
+function showServerList(title, rows, own) {
+  document.getElementById('vTitle').textContent = title;
+  const body = document.getElementById('vBody'); body.replaceChildren();
+  if (!rows.length) body.textContent = 'Объявлений пока нет.';
+  for (const r of rows) {
+    const box = document.createElement('div'); box.className = 'rule-item';
+    box.textContent = r.brand + ' ' + r.model + ' — ' + r.price + ' ' + r.currency + ' · ' + r.status;
+    if (own && r.status !== 'archived') {
+      const btn = document.createElement('button'); btn.className='btn'; btn.textContent='Архивировать';
+      btn.onclick = () => askConfirm('Архивировать объявление?', async () => { btn.disabled=true; try { await api('archive',{id:r.id}); await refreshCatalog(); await showMine(); } catch(e) { notify(e.message); } finally { btn.disabled=false; } });
+      box.appendChild(btn);
+    }
+    body.appendChild(box);
+  }
+  openModal('viewModal');
+}
 let publishing = false;
 async function publishListing() {
   if (publishing) return;
-  const brand = document.getElementById('sBrand').value;
-  const model = document.getElementById('sModel').value.trim();
-  const memory = document.getElementById('sMemory').value;
-  const rawPrice = parseFloat(document.getElementById('sPrice').value);
-  const condition = document.getElementById('sCondition').value;
-  const country = document.getElementById('sCountry').value;
-  const sellCountry = getCountryByCode(country);
-  const priceUSD = !isNaN(rawPrice) ? Math.round((rawPrice / sellCountry.rate) * 100) / 100 : NaN;
-  const lock = document.getElementById('sLock').value;
-  const credit = document.getElementById('sCredit').value;
-  const desc = document.getElementById('sDesc').value.trim();
-  const tg = document.getElementById('sTg').value.trim();
-  const phone = document.getElementById('sPhone').value.trim();
-  const photosFiles = Array.from(document.getElementById('sPhotos').files);
-  const videoFiles = Array.from(document.getElementById('sVideo').files);
-
-  if (!model || isNaN(priceUSD) || priceUSD <= 0 || !desc || (!tg && !phone)) {
-    notify('Заполните все обязательные поля, описание своими словами и контакты.');
-    return;
-  }
-  if (photosFiles.length < 6) {
-    notify('По правилам площадки необходимо загрузить минимум 6 качественных фото со всех сторон.');
-    return;
-  }
-  if (videoFiles.length < 1) {
-    notify('По правилам площадки необходимо прикрепить 1 видео включения и работы смартфона.');
-    return;
-  }
-
-  if (state.myPostsCount > 0 && (country === 'UA' ? state.feeUah : state.feeUsd) > 0) {
-    notify('Платная публикация пока недоступна: сервер проверки оплаты не подключён.'); return;
-  }
+  const val = id => document.getElementById(id).value.trim();
+  const country = val('sCountry');
+  const listing = {brand:val('sBrand'), model:val('sModel'), memory:val('sMemory'), price:Number(val('sPrice')), currency:getCountryByCode(country).curCode, country, condition:val('sCondition'), lock_status:val('sLock'), credit_status:val('sCredit'), description:val('sDesc')};
+  if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify('Заполните модель, цену и описание.'); return; }
   publishing = true;
   try {
-  const compressedPhotos = [];
-  for (let i = 0; i < Math.min(photosFiles.length, 8); i++) {
-    compressedPhotos.push(await compressImage(photosFiles[i]));
-  }
-
-  state.items.unshift({
-    id: Date.now(),
-    brand,
-    model,
-    memory,
-    priceUSD,
-    condition,
-    country,
-    lock,
-    credit,
-    desc,
-    tg,
-    phone,
-    likes: 0,
-    dislikes: 0,
-    photos: compressedPhotos,
-    hasVideo: true,
-    chat: []
-  });
-
-  state.myPostsCount += 1;
-  if (!saveState()) { state.items.shift(); state.myPostsCount -= 1; return; }
-  closeModal('sellModal');
-  renderListings();
-  notify('Объявление сохранено на этом устройстве.');
-  } catch (e) { notify('Не удалось обработать фотографии. Проверьте файлы и повторите попытку.'); }
+    await api('create',{listing});
+    closeModal('sellModal');
+    document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
+    await refreshCatalog();
+    notify('Тестовый черновик сохранён на сервере. Статус: pending. Публикация пока недоступна.');
+  } catch(e) { notify(e.message + ' Перед повтором проверьте «Мои объявления».'); }
   finally { publishing = false; }
 }
 
@@ -1290,21 +1288,6 @@ function openDetails(id) {
 
   body.append(gal, tbl, desc);
 
-  if (state.adminUnlocked) {
-    const delBtn = document.createElement('button');
-    delBtn.className = 'btn btn-full';
-    delBtn.style.cssText = 'margin-top:10px; background:#fee2e2; color:#991b1b; border-color:#fca5a5;';
-    delBtn.textContent = '🗑 Удалить объявление (Админ)';
-    delBtn.onclick = () => askConfirm('Удалить это объявление?', () => {
-      if (!state.adminUnlocked) return;
-      const old = state.items; state.items = state.items.filter(x => x.id !== id);
-      if (!saveState()) { state.items = old; return; }
-      closeModal('viewModal');
-      renderListings();
-    });
-    body.appendChild(delBtn);
-  }
-
   openModal('viewModal');
 }
 
@@ -1338,7 +1321,8 @@ function submitPin() {
   closeModal('pinModal');
   openAdmin();
 }
-function openAdmin() {
+async function openAdmin() {
+  try { await api("admin_check"); } catch(e) { state.adminUnlocked = false; notify(e.message); return; }
   if (!state.adminUnlocked) {
     document.getElementById('adminPin').value = '';
     openModal('pinModal');
@@ -1403,10 +1387,10 @@ function saveAdmin() {
   if (!saveState()) { Object.assign(state,old); return; }
   updateFeeLabels();
   closeModal('adminModal');
-  notify('Настройки сохранены!');
+  notify('Локальные настройки сохранены. Серверные тарифы не изменены.');
 }
 
-function closeAdminForModeration() { closeModal('adminModal'); state.adminUnlocked = true; notify('Откройте карточку для удаления. Для выхода из режима снова откройте настройки и нажмите «Выйти».'); }
+async function closeAdminForModeration() { try { const data = await api('moderation_queue'); closeModal('adminModal'); showServerList('Очередь модерации', data.listings, false); } catch(e) { notify(e.message); } }
 function lockAdmin() {
   state.adminUnlocked = false;
   closeModal('adminModal');
@@ -1414,6 +1398,7 @@ function lockAdmin() {
 }
 
 loadState();
+state.items = []; state.votes = {};
 applyTheme();
 initSelectors();
 setLang(state.lang);
