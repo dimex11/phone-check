@@ -21,7 +21,7 @@
     --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #fef3c7 100%); min-height: 100vh; color: var(--text); padding-bottom: 50px; }
+  body { background: linear-gradient(135deg, #334155 0%, #475569 50%, #64748b 100%); min-height: 100vh; color: var(--text); padding-bottom: 50px; }
 
   header {
     background: rgba(255, 255, 255, 0.94);
@@ -122,7 +122,9 @@
   }
   .desc-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
 
-  .rating-bar { display: flex; gap: 8px; align-items: center; padding-top: 4px; }
+  .rating-bar {
+    display: flex; gap: 8px; align-items: center; padding-top: 4px;
+  }
   .vote-btn {
     flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border);
     background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 700;
@@ -168,7 +170,6 @@
   .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
   .gallery img { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-  .video-preview { width: 100%; max-height: 240px; border-radius: 10px; margin-bottom: 10px; background: #0f172a; }
   .spec-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 10px; }
   .spec-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
   .spec-table td:last-child { text-align: right; font-weight: 700; }
@@ -205,7 +206,7 @@
     </div>
 
     <div class="country-bar">
-      <select id="countrySelect" onchange="renderListings()" style="width:100%; background:#fff;"></select>
+      <select id="countrySelect" onchange="onHeaderCountryChange()" style="width:100%; background:#fff;"></select>
     </div>
   </div>
 </header>
@@ -246,8 +247,8 @@
         <option value="Кредит выплачен">Кредит выплачен</option>
         <option value="В кредите">В кредите</option>
       </select>
-      <input type="number" id="fMin" placeholder="Цена от ($)" oninput="renderListings()">
-      <input type="number" id="fMax" placeholder="Цена до ($)" oninput="renderListings()">
+      <input type="number" id="fMin" placeholder="Цена от (₴)" oninput="renderListings()">
+      <input type="number" id="fMax" placeholder="Цена до (₴)" oninput="renderListings()">
       <button class="btn" onclick="resetFilters()" id="tResetBtn">✖ Сбросить</button>
     </div>
   </div>
@@ -256,7 +257,7 @@
 </div>
 
 <!-- Окно правил -->
-<div class="modal-bg" id="rulesModal" onclick="backdropClose(event, 'rulesModal')">
+<div class="modal-bg" id="rulesModal">
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="tRulesTitle">📌 Правила площадки и тарифы</h3>
@@ -272,14 +273,15 @@
     </div>
     <div class="rule-item" id="tRule3">
       <b>3. Стоимость подачи объявлений:</b><br>
-      • <b>На старте все объявления БЕСПЛАТНО</b> (позже добавим тарифы: <span id="priceUahShow">30</span> ₴ или $<span id="priceUsdShow">1.50</span>, в местной валюте: <span id="localFeeShow"></span>).
+      • <b>Первое объявление — БЕСПЛАТНО</b>.<br>
+      • Второе и последующие — <b><span id="priceUahShow">30</span> ₴</b> (Украина) или <b>$<span id="priceUsdShow">1.50</span></b> (для выбранной страны: <span id="localFeeShow">30 ₴</span>).
     </div>
     <button class="btn btn-primary btn-full" onclick="acceptRules()" id="tRulesOk">Понятно, перейти к объявлениям</button>
   </div>
 </div>
 
 <!-- Окно подачи объявления -->
-<div class="modal-bg" id="sellModal" onclick="backdropClose(event, 'sellModal')">
+<div class="modal-bg" id="sellModal">
   <div class="modal-card">
     <div class="modal-head">
       <h3>📱 Подать объявление</h3>
@@ -307,8 +309,8 @@
         </select>
       </div>
       <div class="f-group">
-        <label>Цена в USD ($) *</label>
-        <input type="number" id="sPrice" placeholder="650">
+        <label id="sPriceLabel">Цена в UAH (₴) *</label>
+        <input type="number" id="sPrice" placeholder="27000">
       </div>
     </div>
     <div class="f-row">
@@ -323,7 +325,7 @@
       </div>
       <div class="f-group">
         <label>Страна продажи *</label>
-        <select id="sCountry"></select>
+        <select id="sCountry" onchange="updateSellCurrency()"></select>
       </div>
     </div>
     <div class="f-row">
@@ -374,7 +376,7 @@
 </div>
 
 <!-- Окно детального просмотра -->
-<div class="modal-bg" id="viewModal" onclick="backdropClose(event, 'viewModal')">
+<div class="modal-bg" id="viewModal">
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="vTitle">Детали</h3>
@@ -384,8 +386,18 @@
   </div>
 </div>
 
+<!-- Безопасный ввод PIN в интерфейсе приложения -->
+<div class="modal-bg" id="pinModal">
+  <div class="modal-card">
+    <div class="modal-head"><h3>🔒 Введите PIN-код</h3><button class="x-btn" onclick="closeModal('pinModal')">×</button></div>
+    <form onsubmit="event.preventDefault(); submitPin();">
+      <div class="f-group"><label for="adminPin">PIN-код доступа</label><input id="adminPin" type="password" autocomplete="off" required></div>
+      <button class="btn btn-primary btn-full" type="submit">Войти</button>
+    </form>
+  </div>
+</div>
 <!-- Окно настроек (PIN) -->
-<div class="modal-bg" id="adminModal" onclick="backdropClose(event, 'adminModal')">
+<div class="modal-bg" id="adminModal">
   <div class="modal-card">
     <div class="modal-head">
       <h3>⚙️ Настройки площадки</h3>
@@ -411,17 +423,62 @@
 </div>
 
 <script>
-const tgApp = window.Telegram?.WebApp || null;
-const sessionVideos = {};
-
-function notify(msg) {
-  if (tgApp && typeof tgApp.showAlert === 'function') {
-    tgApp.showAlert(msg);
-  } else {
-    alert(msg);
-  }
+const tgApp = window.Telegram && window.Telegram.WebApp;
+const inTelegram = Boolean(tgApp && (tgApp.initData || (tgApp.platform && tgApp.platform !== 'unknown')));
+function tgSupported(version) {
+  return inTelegram && typeof tgApp.isVersionAtLeast === 'function' && tgApp.isVersionAtLeast(version);
 }
-
+function notify(message) {
+  if (tgSupported('6.2') && typeof tgApp.showAlert === 'function') {
+    try { tgApp.showAlert(message); return; } catch (e) {}
+  }
+  window.alert(message);
+}
+function askConfirm(message, callback) {
+  if (tgSupported('6.2') && typeof tgApp.showPopup === 'function') {
+    try {
+      tgApp.showPopup({message, buttons:[{id:'yes',type:'destructive',text:'Удалить'},{type:'cancel'}]}, id => { if (id === 'yes') callback(); });
+      return;
+    } catch (e) {}
+  }
+  if (window.confirm(message)) callback();
+}
+function fillTelegramUsername() {
+  const user = inTelegram && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+  const field = document.getElementById('sTg');
+  if (user && user.username && !field.value.trim()) field.value = '@' + user.username;
+}
+function currentModal() {
+  const opened = document.querySelectorAll('.modal-bg.open');
+  return opened.length ? opened[opened.length - 1].id : null;
+}
+function syncTelegramButtons() {
+  if (!inTelegram) return;
+  const id = currentModal();
+  try {
+    if (tgSupported('6.1') && tgApp.BackButton) {
+      if (id) tgApp.BackButton.show(); else tgApp.BackButton.hide();
+    }
+    if (tgApp.MainButton) {
+      const labels = {sellModal:'Опубликовать объявление', rulesModal:'Понятно', adminModal:'Сохранить настройки', pinModal:'Войти'};
+      if (labels[id]) { tgApp.MainButton.setText(labels[id]); tgApp.MainButton.show(); }
+      else tgApp.MainButton.hide();
+    }
+  } catch (e) {}
+}
+function initTelegram() {
+  if (!inTelegram) return;
+  try { tgApp.ready(); tgApp.expand(); } catch (e) {}
+  try {
+    if (tgApp.MainButton) tgApp.MainButton.onClick(() => {
+      const actions = {sellModal:publishListing, rulesModal:acceptRules, adminModal:saveAdmin, pinModal:submitPin};
+      const action = actions[currentModal()]; if (action) action();
+    });
+    if (tgSupported('6.1') && tgApp.BackButton) tgApp.BackButton.onClick(() => { const id = currentModal(); if (id) closeModal(id); });
+  } catch (e) {}
+  fillTelegramUsername();
+  syncTelegramButtons();
+}
 const BRANDS = [
   'Apple', 'Samsung', 'Google Pixel', 'Xiaomi', 'OnePlus', 'Motorola',
   'Nothing', 'Sony', 'Asus', 'Realme', 'Oppo', 'Vivo',
@@ -429,18 +486,18 @@ const BRANDS = [
 ];
 
 const COUNTRIES = [
-  { code: 'ALL', name: '🌍 Весь мир (USD $)', cur: '$', rate: 1 },
-  { code: 'UA', name: '🇺🇦 Украина (UAH ₴)', cur: '₴', rate: 41.5 },
-  { code: 'PL', name: '🇵🇱 Польша (PLN zł)', cur: 'zł', rate: 4.05 },
-  { code: 'DE', name: '🇩🇪 Германия (EUR €)', cur: '€', rate: 0.94 },
-  { code: 'US', name: '🇺🇸 США (USD $)', cur: '$', rate: 1 },
-  { code: 'GB', name: '🇬🇧 Великобритания (GBP £)', cur: '£', rate: 0.79 },
-  { code: 'CZ', name: '🇨🇿 Чехия (CZK Kč)', cur: 'Kč', rate: 23.5 },
-  { code: 'CA', name: '🇨🇦 Канада (CAD C$)', cur: 'C$', rate: 1.38 },
-  { code: 'TR', name: '🇹🇷 Турция (TRY ₺)', cur: '₺', rate: 34.5 },
-  { code: 'KZ', name: '🇰🇿 Казахстан (KZT ₸)', cur: '₸', rate: 495 },
-  { code: 'ES', name: '🇪🇸 Испания (EUR €)', cur: '€', rate: 0.94 },
-  { code: 'IT', name: '🇮🇹 Италия (EUR €)', cur: '€', rate: 0.94 }
+  { code: 'ALL', name: '🌍 Весь мир (USD $)', curCode: 'USD', cur: '$', rate: 1 },
+  { code: 'UA', name: '🇺🇦 Украина (UAH ₴)', curCode: 'UAH', cur: '₴', rate: 41.5 },
+  { code: 'PL', name: '🇵🇱 Польша (PLN zł)', curCode: 'PLN', cur: 'zł', rate: 4.05 },
+  { code: 'DE', name: '🇩🇪 Германия (EUR €)', curCode: 'EUR', cur: '€', rate: 0.94 },
+  { code: 'US', name: '🇺🇸 США (USD $)', curCode: 'USD', cur: '$', rate: 1 },
+  { code: 'GB', name: '🇬🇧 Великобритания (GBP £)', curCode: 'GBP', cur: '£', rate: 0.79 },
+  { code: 'CZ', name: '🇨🇿 Чехия (CZK Kč)', curCode: 'CZK', cur: 'Kč', rate: 23.5 },
+  { code: 'CA', name: '🇨🇦 Канада (CAD C$)', curCode: 'CAD', cur: 'C$', rate: 1.38 },
+  { code: 'TR', name: '🇹🇷 Турция (TRY ₺)', curCode: 'TRY', cur: '₺', rate: 34.5 },
+  { code: 'KZ', name: '🇰🇿 Казахстан (KZT ₸)', curCode: 'KZT', cur: '₸', rate: 495 },
+  { code: 'ES', name: '🇪🇸 Испания (EUR €)', curCode: 'EUR', cur: '€', rate: 0.94 },
+  { code: 'IT', name: '🇮🇹 Италия (EUR €)', curCode: 'EUR', cur: '€', rate: 0.94 }
 ];
 
 const LANGS = {
@@ -615,21 +672,21 @@ let state = {
 };
 
 function loadState() {
+  let savedStateExists = false;
   try {
     const saved = localStorage.getItem('fonex_v3_state');
     if (saved) {
-      state = Object.assign(state, JSON.parse(saved));
+      const parsed = JSON.parse(saved);
+      state = Object.assign(state, parsed);
+      savedStateExists = Array.isArray(parsed.items);
     }
   } catch (e) {}
-  if (!Array.isArray(state.items) || state.items.length === 0) {
+  if (!Array.isArray(state.items) || (!savedStateExists && state.items.length === 0)) {
     state.items = DEFAULT_ITEMS;
   }
   const savedLang = localStorage.getItem('fonex_lang');
-  const tgLang = tgApp?.initDataUnsafe?.user?.language_code;
   if (savedLang && LANGS[savedLang]) {
     state.lang = savedLang;
-  } else if (tgLang && LANGS[tgLang]) {
-    state.lang = tgLang;
   } else {
     state.lang = 'ru';
   }
@@ -645,19 +702,10 @@ function saveState() {
       feeUsd: state.feeUsd,
       pin: state.pin
     }));
+    return true;
   } catch (e) {
-    notify('Память браузера заполнена. Удалите старые объявления с большими фото.');
-  }
-}
-
-function initTelegram() {
-  if (!tgApp) return;
-  tgApp.ready();
-  tgApp.expand();
-  const user = tgApp.initDataUnsafe?.user;
-  if (user?.username) {
-    const tgInput = document.getElementById('sTg');
-    if (tgInput && !tgInput.value) tgInput.value = '@' + user.username;
+    notify('Не удалось сохранить данные. Возможно, память браузера заполнена.');
+    return false;
   }
 }
 
@@ -678,6 +726,9 @@ function initSelectors() {
     }
   });
   cSel.value = 'UA';
+  sCountry.value = 'UA';
+  updateFilterCurrency();
+  updateSellCurrency();
 
   const fBrand = document.getElementById('fBrand');
   const sBrand = document.getElementById('sBrand');
@@ -706,6 +757,16 @@ function initSelectors() {
     btn.onclick = () => setLang(code);
     langMenu.appendChild(btn);
   });
+}
+
+function onHeaderCountryChange() {
+  const code = document.getElementById('countrySelect').value;
+  const sCountry = document.getElementById('sCountry');
+  if (sCountry && code !== 'ALL') {
+    sCountry.value = code;
+    updateSellCurrency();
+  }
+  renderListings();
 }
 
 function setLang(code) {
@@ -754,35 +815,69 @@ function resetFilters() {
   renderListings();
 }
 
-function getSelectedCountry() {
-  const code = document.getElementById('countrySelect').value;
+function getCountryByCode(code) {
   return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
 }
 
-function formatPrice(usd) {
-  const country = getSelectedCountry();
-  const uaRate = (COUNTRIES.find(c => c.code === 'UA') || { rate: 41.5 }).rate;
-  updateFeeLabels();
-  if (country.code === 'ALL' || country.code === 'US') {
-    const uah = Math.round(usd * uaRate).toLocaleString();
-    return { main: '$' + usd.toLocaleString(), sub: '(' + uah + ' ₴)' };
-  }
-  const localVal = Math.round(usd * country.rate).toLocaleString();
-  return { main: localVal + ' ' + country.cur, sub: '($' + usd.toLocaleString() + ')' };
+function getSelectedCountry() {
+  return getCountryByCode(document.getElementById('countrySelect').value);
 }
 
-function updateFeeLabels() {
+function updateFilterCurrency() {
   const country = getSelectedCountry();
+  document.getElementById('fMin').placeholder = `Цена от (${country.cur})`;
+  document.getElementById('fMax').placeholder = `Цена до (${country.cur})`;
+}
+
+function updateSellCurrency() {
+  const sCountryEl = document.getElementById('sCountry');
+  const country = getCountryByCode(sCountryEl.value);
+  const label = document.getElementById('sPriceLabel');
+  if (label) {
+    label.textContent = `Цена в ${country.curCode} (${country.cur}) *`;
+  }
+  const sPrice = document.getElementById('sPrice');
+  if (sPrice) {
+    sPrice.placeholder = String(Math.round(650 * country.rate));
+  }
+  updateFeeLabels(country);
+}
+
+function formatPrice(usd, sellerCountryCode) {
+  const activeCountry = getSelectedCountry();
+  const displayCountry = activeCountry.code === 'ALL'
+    ? getCountryByCode(sellerCountryCode)
+    : activeCountry;
+
+  if (displayCountry.code === 'ALL' || displayCountry.code === 'US') {
+    return { main: '$' + usd.toLocaleString(), sub: 'USD' };
+  }
+  const localVal = Math.round(usd * displayCountry.rate).toLocaleString();
+  return { main: localVal + ' ' + displayCountry.cur, sub: '($' + usd.toLocaleString() + ')' };
+}
+
+function updateFeeLabels(overrideCountry) {
+  const country = overrideCountry || getSelectedCountry();
   document.getElementById('priceUahShow').textContent = state.feeUah;
   document.getElementById('priceUsdShow').textContent = state.feeUsd.toFixed(2);
-  const localFee = (state.feeUsd * country.rate).toFixed(2) + ' ' + country.cur;
+  const localFee = country.code === 'UA'
+    ? `${state.feeUah} ₴`
+    : `${(state.feeUsd * country.rate).toFixed(2)} ${country.cur}`;
   document.getElementById('localFeeShow').textContent = localFee;
 
   const feeNote = document.getElementById('publishFeeNote');
-  feeNote.innerHTML = '🎁 <b>Публикация сейчас БЕСПЛАТНА</b> (оплату подключим после запуска общей базы).';
+  if (state.myPostsCount === 0) {
+    feeNote.innerHTML = '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>';
+  } else {
+    feeNote.innerHTML = '💳 Стоимость публикации: <b>' + localFee + '</b>';
+  }
 }
 
 function renderListings() {
+  const country = getSelectedCountry();
+  updateFilterCurrency();
+  updateFeeLabels(document.getElementById('sellModal').classList.contains('open') ? getCountryByCode(document.getElementById('sCountry').value) : country);
+
   const grid = document.getElementById('cardsGrid');
   grid.innerHTML = '';
   const t = LANGS[state.lang];
@@ -793,8 +888,10 @@ function renderListings() {
   const cond = document.getElementById('fCondition').value;
   const lock = document.getElementById('fLock').value;
   const cred = document.getElementById('fCredit').value;
-  const minP = parseFloat(document.getElementById('fMin').value);
-  const maxP = parseFloat(document.getElementById('fMax').value);
+  const rawMin = parseFloat(document.getElementById('fMin').value);
+  const rawMax = parseFloat(document.getElementById('fMax').value);
+  const minP = !isNaN(rawMin) ? rawMin / country.rate : NaN;
+  const maxP = !isNaN(rawMax) ? rawMax / country.rate : NaN;
   const cCode = document.getElementById('countrySelect').value;
 
   const filtered = state.items.filter(item => {
@@ -852,7 +949,7 @@ function renderListings() {
     title.className = 'card-title';
     title.textContent = item.brand + ' ' + item.model + ' (' + item.memory + ')';
 
-    const pObj = formatPrice(item.priceUSD);
+    const pObj = formatPrice(item.priceUSD, item.country);
     const price = document.createElement('div');
     price.className = 'card-price';
     price.textContent = pObj.main + ' ';
@@ -907,17 +1004,12 @@ function renderListings() {
     const cleanPhone = String(item.phone || '').replace(/[^0-9+]/g, '');
 
     if (cleanTg) {
-      const tgUrl = 'https://t.me/' + cleanTg;
       const aTg = document.createElement('a');
       aTg.className = 'contact-link';
-      aTg.href = tgUrl;
+      aTg.href = 'https://t.me/' + cleanTg;
+      aTg.target = '_blank';
+      aTg.rel = 'noopener noreferrer';
       aTg.textContent = '✈️ @' + cleanTg;
-      aTg.onclick = e => {
-        if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-          e.preventDefault();
-          tgApp.openTelegramLink(tgUrl);
-        }
-      };
       contacts.appendChild(aTg);
     }
     if (cleanPhone) {
@@ -966,17 +1058,12 @@ function voteItem(id, type) {
   const item = state.items.find(x => x.id === id);
   if (!item) return;
   const prev = state.votes[id];
-  if (prev === type) {
-    if (type === 'like') item.likes = Math.max(0, item.likes - 1);
-    if (type === 'dislike') item.dislikes = Math.max(0, item.dislikes - 1);
-    delete state.votes[id];
-  } else {
-    if (prev === 'like') item.likes = Math.max(0, item.likes - 1);
-    if (prev === 'dislike') item.dislikes = Math.max(0, item.dislikes - 1);
-    if (type === 'like') item.likes += 1;
-    if (type === 'dislike') item.dislikes += 1;
-    state.votes[id] = type;
-  }
+  if (prev === type) return;
+  if (prev === 'like') item.likes = Math.max(0, item.likes - 1);
+  if (prev === 'dislike') item.dislikes = Math.max(0, item.dislikes - 1);
+  if (type === 'like') item.likes += 1;
+  if (type === 'dislike') item.dislikes += 1;
+  state.votes[id] = type;
   saveState();
   renderListings();
 }
@@ -991,8 +1078,7 @@ function sendChat(id, inputEl) {
   }
   const item = state.items.find(x => x.id === id);
   if (!item) return;
-  const tgName = tgApp?.initDataUnsafe?.user?.first_name;
-  item.chat.push({ author: tgName || 'Покупатель', text: txt });
+  item.chat.push({ author: 'Покупатель', text: txt });
   state.lastChatTime = now;
   inputEl.value = '';
   saveState();
@@ -1013,10 +1099,12 @@ function checkMedia() {
 }
 
 function compressImage(file) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Ошибка чтения фото"));
     reader.onload = e => {
       const img = new Image();
+      img.onerror = () => reject(new Error("Некорректное фото"));
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const maxW = 720;
@@ -1033,23 +1121,17 @@ function compressImage(file) {
   });
 }
 
-function resetSellForm() {
-  document.getElementById('sModel').value = '';
-  document.getElementById('sPrice').value = '';
-  document.getElementById('sDesc').value = '';
-  document.getElementById('sPhone').value = '';
-  document.getElementById('sPhotos').value = '';
-  document.getElementById('sVideo').value = '';
-  checkMedia();
-}
-
+let publishing = false;
 async function publishListing() {
+  if (publishing) return;
   const brand = document.getElementById('sBrand').value;
   const model = document.getElementById('sModel').value.trim();
   const memory = document.getElementById('sMemory').value;
-  const priceUSD = parseFloat(document.getElementById('sPrice').value);
+  const rawPrice = parseFloat(document.getElementById('sPrice').value);
   const condition = document.getElementById('sCondition').value;
   const country = document.getElementById('sCountry').value;
+  const sellCountry = getCountryByCode(country);
+  const priceUSD = !isNaN(rawPrice) ? Math.round((rawPrice / sellCountry.rate) * 100) / 100 : NaN;
   const lock = document.getElementById('sLock').value;
   const credit = document.getElementById('sCredit').value;
   const desc = document.getElementById('sDesc').value.trim();
@@ -1071,16 +1153,15 @@ async function publishListing() {
     return;
   }
 
+  publishing = true;
+  try {
   const compressedPhotos = [];
   for (let i = 0; i < Math.min(photosFiles.length, 8); i++) {
     compressedPhotos.push(await compressImage(photosFiles[i]));
   }
 
-  const id = Date.now();
-  sessionVideos[id] = URL.createObjectURL(videoFiles[0]);
-
   state.items.unshift({
-    id,
+    id: Date.now(),
     brand,
     model,
     memory,
@@ -1100,11 +1181,12 @@ async function publishListing() {
   });
 
   state.myPostsCount += 1;
-  saveState();
-  resetSellForm();
+  if (!saveState()) { state.items.shift(); state.myPostsCount -= 1; return; }
   closeModal('sellModal');
   renderListings();
   notify('Объявление опубликовано!');
+  } catch (e) { notify('Не удалось обработать фотографии. Проверьте файлы и повторите попытку.'); }
+  finally { publishing = false; }
 }
 
 function openDetails(id) {
@@ -1121,16 +1203,6 @@ function openDetails(id) {
     img.src = src;
     gal.appendChild(img);
   });
-  body.appendChild(gal);
-
-  if (sessionVideos[id]) {
-    const vid = document.createElement('video');
-    vid.className = 'video-preview';
-    vid.src = sessionVideos[id];
-    vid.controls = true;
-    vid.playsInline = true;
-    body.appendChild(vid);
-  }
 
   const tbl = document.createElement('table');
   tbl.className = 'spec-table';
@@ -1155,36 +1227,39 @@ function openDetails(id) {
   desc.className = 'desc-box';
   desc.textContent = item.desc;
 
-  body.append(tbl, desc);
+  body.append(gal, tbl, desc);
 
   if (state.adminUnlocked) {
     const delBtn = document.createElement('button');
     delBtn.className = 'btn btn-full';
     delBtn.style.cssText = 'margin-top:10px; background:#fee2e2; color:#991b1b; border-color:#fca5a5;';
     delBtn.textContent = '🗑 Удалить объявление (Админ)';
-    delBtn.onclick = () => {
+    delBtn.onclick = () => askConfirm('Удалить это объявление?', () => {
       state.items = state.items.filter(x => x.id !== id);
       saveState();
       closeModal('viewModal');
       renderListings();
-    };
+    });
     body.appendChild(delBtn);
   }
 
   openModal('viewModal');
 }
 
-function backdropClose(e, id) {
-  if (e.target.id === id) closeModal(id);
-}
-
 function openModal(id) {
-  updateFeeLabels();
+  if (id === 'sellModal') {
+    updateSellCurrency();
+    fillTelegramUsername();
+  } else {
+    updateFeeLabels(getSelectedCountry());
+  }
   document.getElementById(id).classList.add('open');
+  syncTelegramButtons();
 }
 
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
+  syncTelegramButtons();
 }
 
 function acceptRules() {
@@ -1192,14 +1267,20 @@ function acceptRules() {
   closeModal('rulesModal');
 }
 
+function submitPin() {
+  const field = document.getElementById('adminPin');
+  if (field.value !== state.pin) { field.value = ''; notify('Неверный PIN-код'); return; }
+  field.value = '';
+  state.adminUnlocked = true;
+  closeModal('pinModal');
+  openAdmin();
+}
 function openAdmin() {
   if (!state.adminUnlocked) {
-    const entered = prompt('Введите PIN-код доступа (по умолчанию 2026):');
-    if (entered !== state.pin) {
-      if (entered !== null) notify('Неверный PIN-код');
-      return;
-    }
-    state.adminUnlocked = true;
+    document.getElementById('adminPin').value = '';
+    openModal('pinModal');
+    document.getElementById('adminPin').focus();
+    return;
   }
   document.getElementById('cfgUah').value = state.feeUah;
   document.getElementById('cfgUsd').value = state.feeUsd;
@@ -1229,8 +1310,8 @@ function lockAdmin() {
 
 loadState();
 initSelectors();
-initTelegram();
 setLang(state.lang);
+initTelegram();
 
 if (!localStorage.getItem('fonex_rules_seen')) {
   openModal('rulesModal');
