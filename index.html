@@ -173,6 +173,26 @@
   .spec-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 10px; }
   .spec-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
   .spec-table td:last-child { text-align: right; font-weight: 700; }
+  body { background: var(--bg); }
+  header, .btn, .lang-menu, .filters-box, .modal-card, .search-row input, .chat-form input { background: var(--card); color: var(--text); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn:not(.btn-primary):hover, select:focus, input:focus, textarea:focus { background: var(--input); }
+  .lang-option { color: var(--text); border-color: var(--border); }
+  .lang-option:hover, .lang-option.active { background: var(--input); color: var(--primary); }
+  .desc-box, .rule-item, .chat-item { background: var(--input); border-color: var(--border); }
+  .modal-head, .chat-box, .spec-table td { border-color: var(--border); }
+  #countrySelect { background: var(--input) !important; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%,305px),1fr)); }
+  .search-row input, .chat-form input { min-width: 0; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#0b1220; --card:#172235; --input:#101a2b; --border:#34445b; --text:#edf3fc; --muted:#a7b6cb; --primary:#60a5fa; --primary-dark:#2563eb; --accent:#34d399; }
+  [data-theme="dark"] .btn-primary { background:#2563eb; }
+  [data-theme="dark"] .card-img-wrap { background:#24334a; }
+  [data-theme="dark"] .contact-link { background:#1e3656; color:#bfdbfe; border-color:#385578; }
+  [data-theme="dark"] .vote-like { background:#392d19; color:#fcd34d; }
+  [data-theme="dark"] .vote-dislike { background:#40232a; color:#fca5a5; }
+  .payment-value { overflow-wrap:anywhere; white-space:pre-wrap; margin:6px 0; }
+  .demo-notice { margin-bottom:12px; color:var(--muted); font-size:.8rem; }
 </style>
 </head>
 <body>
@@ -202,6 +222,7 @@
         <button class="btn" onclick="toggleLangMenu(event)" id="tLangBtn">🌐 Языки ▾</button>
         <div class="lang-menu" id="langMenu"></div>
       </div>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Переключить тему">🌙</button>
       <button class="btn" onclick="openAdmin()" title="Настройки">🔒⚙️</button>
     </div>
 
@@ -253,6 +274,7 @@
     </div>
   </div>
 
+  <div class="demo-notice">Тестовый режим: объявления, сообщения и настройки доступны только на этом устройстве. Реальные платежи не принимаются.</div>
   <div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -417,6 +439,13 @@
       <label>Новый PIN-код (оставьте пустым, чтобы не менять)</label>
       <input type="password" id="cfgPin" placeholder="Новый PIN">
     </div>
+    <button class="btn btn-full" onclick="closeAdminForModeration()" style="margin-bottom:8px">Модерация объявлений</button>
+    <h3 style="margin:14px 0 8px">💳 Способы оплаты</h3>
+    <div class="rule-item">Локальная тестовая настройка. Не вводите реальные реквизиты до подключения защищённого сервера. Никогда не вводите CVV, PIN карты, пароли или seed-фразы.</div>
+    <div id="paymentList"></div>
+    <div class="f-group"><label>Название способа</label><input id="payName" maxlength="80" placeholder="Monobank / PayPal / Сбер / USDT"></div>
+    <div class="f-group"><label>Реквизиты получателя (для теста)</label><textarea id="payDetails" maxlength="500" rows="3" placeholder="Номер карты, email PayPal, адрес и сеть кошелька"></textarea></div>
+    <button class="btn btn-full" onclick="addPayment()" style="margin-bottom:12px">+ Добавить способ</button>
     <button class="btn btn-primary btn-full" onclick="saveAdmin()" style="margin-bottom:8px;">Сохранить настройки</button>
     <button class="btn btn-full" onclick="lockAdmin()">🔒 Выйти из настроек</button>
   </div>
@@ -495,6 +524,7 @@ const COUNTRIES = [
   { code: 'CZ', name: '🇨🇿 Чехия (CZK Kč)', curCode: 'CZK', cur: 'Kč', rate: 23.5 },
   { code: 'CA', name: '🇨🇦 Канада (CAD C$)', curCode: 'CAD', cur: 'C$', rate: 1.38 },
   { code: 'TR', name: '🇹🇷 Турция (TRY ₺)', curCode: 'TRY', cur: '₺', rate: 34.5 },
+  { code: 'RU', name: '🇷🇺 Россия (RUB ₽)', curCode: 'RUB', cur: '₽', rate: 90 },
   { code: 'KZ', name: '🇰🇿 Казахстан (KZT ₸)', curCode: 'KZT', cur: '₸', rate: 495 },
   { code: 'ES', name: '🇪🇸 Испания (EUR €)', curCode: 'EUR', cur: '€', rate: 0.94 },
   { code: 'IT', name: '🇮🇹 Италия (EUR €)', curCode: 'EUR', cur: '€', rate: 0.94 }
@@ -667,6 +697,8 @@ let state = {
   feeUah: 30,
   feeUsd: 1.5,
   pin: '2026',
+  payments: [],
+  theme: null,
   adminUnlocked: false,
   lastChatTime: 0
 };
@@ -684,6 +716,8 @@ function loadState() {
   if (!Array.isArray(state.items) || (!savedStateExists && state.items.length === 0)) {
     state.items = DEFAULT_ITEMS;
   }
+  state.adminUnlocked = false;
+  if (!Array.isArray(state.payments)) state.payments = [];
   const savedLang = localStorage.getItem('fonex_lang');
   if (savedLang && LANGS[savedLang]) {
     state.lang = savedLang;
@@ -700,7 +734,9 @@ function saveState() {
       myPostsCount: state.myPostsCount,
       feeUah: state.feeUah,
       feeUsd: state.feeUsd,
-      pin: state.pin
+      pin: state.pin,
+      payments: state.payments,
+      theme: state.theme
     }));
     return true;
   } catch (e) {
@@ -869,7 +905,7 @@ function updateFeeLabels(overrideCountry) {
   if (state.myPostsCount === 0) {
     feeNote.innerHTML = '🎁 <b>Ваше 1-е объявление публикуется БЕСПЛАТНО!</b>';
   } else {
-    feeNote.innerHTML = '💳 Стоимость публикации: <b>' + localFee + '</b>';
+    feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
 }
 
@@ -909,7 +945,7 @@ function renderListings() {
 
   if (filtered.length === 0) {
     const empty = document.createElement('div');
-    empty.style.cssText = 'background:#fff; padding:24px; border-radius:14px; text-align:center; grid-column:1/-1; border:1px solid #cbd5e1;';
+    empty.style.cssText = 'background:var(--card); padding:24px; border-radius:14px; text-align:center; grid-column:1/-1; border:1px solid var(--border);';
     empty.textContent = 'По выбранным фильтрам объявлений пока нет. Попробуйте выбрать «Весь мир» или сбросить фильтры.';
     grid.appendChild(empty);
     return;
@@ -932,7 +968,7 @@ function renderListings() {
 
     const bMedia = document.createElement('span');
     bMedia.className = 'badge badge-dark';
-    bMedia.textContent = '📸 ' + item.photos.length + ' ' + t.photosWord + (item.hasVideo ? ' + 🎥 ' + t.videoWord : '');
+    bMedia.textContent = '📸 ' + item.photos.length + ' ' + t.photosWord + ([101,102,103].includes(item.id) ? ' · ДЕМО' : '');
 
     const cObj = COUNTRIES.find(c => c.code === item.country);
     const bCountry = document.createElement('span');
@@ -1003,7 +1039,7 @@ function renderListings() {
     const cleanTg = String(item.tg || '').replace(/[^a-zA-Z0-9_]/g, '');
     const cleanPhone = String(item.phone || '').replace(/[^0-9+]/g, '');
 
-    if (cleanTg) {
+    if (cleanTg && ![101,102,103].includes(item.id)) {
       const aTg = document.createElement('a');
       aTg.className = 'contact-link';
       aTg.href = 'https://t.me/' + cleanTg;
@@ -1012,7 +1048,7 @@ function renderListings() {
       aTg.textContent = '✈️ @' + cleanTg;
       contacts.appendChild(aTg);
     }
-    if (cleanPhone) {
+    if (cleanPhone && ![101,102,103].includes(item.id)) {
       const aPh = document.createElement('a');
       aPh.className = 'contact-link';
       aPh.href = 'tel:' + cleanPhone;
@@ -1153,6 +1189,9 @@ async function publishListing() {
     return;
   }
 
+  if (state.myPostsCount > 0 && (country === 'UA' ? state.feeUah : state.feeUsd) > 0) {
+    notify('Платная публикация пока недоступна: сервер проверки оплаты не подключён.'); return;
+  }
   publishing = true;
   try {
   const compressedPhotos = [];
@@ -1184,7 +1223,7 @@ async function publishListing() {
   if (!saveState()) { state.items.shift(); state.myPostsCount -= 1; return; }
   closeModal('sellModal');
   renderListings();
-  notify('Объявление опубликовано!');
+  notify('Объявление сохранено на этом устройстве.');
   } catch (e) { notify('Не удалось обработать фотографии. Проверьте файлы и повторите попытку.'); }
   finally { publishing = false; }
 }
@@ -1211,7 +1250,7 @@ function openDetails(id) {
     ['Состояние', item.condition],
     ['Блокировка', item.lock],
     ['Кредит / Рассрочка', item.credit],
-    ['Видео проверки', item.hasVideo ? 'Прикреплено продавцом ✓' : 'Нет']
+    ['Видео проверки', item.hasVideo ? 'Файл выбран; просмотр требует подключения хранилища' : 'Нет']
   ];
   rows.forEach(r => {
     const tr = document.createElement('tr');
@@ -1235,8 +1274,9 @@ function openDetails(id) {
     delBtn.style.cssText = 'margin-top:10px; background:#fee2e2; color:#991b1b; border-color:#fca5a5;';
     delBtn.textContent = '🗑 Удалить объявление (Админ)';
     delBtn.onclick = () => askConfirm('Удалить это объявление?', () => {
-      state.items = state.items.filter(x => x.id !== id);
-      saveState();
+      if (!state.adminUnlocked) return;
+      const old = state.items; state.items = state.items.filter(x => x.id !== id);
+      if (!saveState()) { state.items = old; return; }
       closeModal('viewModal');
       renderListings();
     });
@@ -1259,6 +1299,7 @@ function openModal(id) {
 
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
+  if (id === 'adminModal') { clearPaymentForm(); state.adminUnlocked = false; }
   syncTelegramButtons();
 }
 
@@ -1285,23 +1326,65 @@ function openAdmin() {
   document.getElementById('cfgUah').value = state.feeUah;
   document.getElementById('cfgUsd').value = state.feeUsd;
   document.getElementById('cfgPin').value = '';
+  renderPayments();
   openModal('adminModal');
   renderListings();
 }
 
+function applyTheme() {
+  const theme = state.theme === 'dark' || state.theme === 'light' ? state.theme : (inTelegram && tgApp.colorScheme ? tgApp.colorScheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  document.documentElement.dataset.theme = theme;
+  const btn = document.getElementById('themeBtn');
+  btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  btn.title = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  try { if (inTelegram && tgSupported('6.1')) { tgApp.setHeaderColor(theme === 'dark' ? '#172235' : '#ffffff'); tgApp.setBackgroundColor(theme === 'dark' ? '#0b1220' : '#eef4fb'); } } catch(e) {}
+}
+function toggleTheme() {
+  state.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(); saveState();
+}
+function renderPayments() {
+  const list = document.getElementById('paymentList'); list.replaceChildren();
+  if (!state.payments.length) list.textContent = 'Способы оплаты ещё не добавлены.';
+  state.payments.forEach((method, index) => {
+    const box = document.createElement('div'); box.className = 'rule-item';
+    const name = document.createElement('b'); name.textContent = method.name;
+    const details = document.createElement('div'); details.className = 'payment-value'; details.textContent = method.details;
+    const edit = document.createElement('button'); edit.className = 'btn'; edit.textContent = 'Изменить';
+    edit.onclick = () => { if (!state.adminUnlocked) return; document.getElementById('payName').value = method.name; document.getElementById('payDetails').value = method.details; paymentEdit = index; };
+    const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Удалить';
+    del.onclick = () => askConfirm('Удалить способ оплаты?', () => { if (!state.adminUnlocked) return; const old = state.payments.slice(); state.payments.splice(index,1); if (!saveState()) state.payments = old; clearPaymentForm(); renderPayments(); });
+    box.append(name,details,edit,del); list.append(box);
+  });
+}
+let paymentEdit = null;
+function clearPaymentForm() { paymentEdit = null; document.getElementById('payName').value = ''; document.getElementById('payDetails').value = ''; }
+function addPayment() {
+  if (!state.adminUnlocked) return;
+  const name = document.getElementById('payName').value.trim(), details = document.getElementById('payDetails').value.trim();
+  if (!name || !details) { notify('Введите название и тестовые реквизиты.'); return; }
+  const old = state.payments.slice();
+  if (paymentEdit === null) state.payments.push({name,details}); else state.payments[paymentEdit] = {name,details};
+  if (!saveState()) { state.payments = old; return; }
+  clearPaymentForm(); renderPayments();
+}
 function saveAdmin() {
+  if (!state.adminUnlocked) return;
   const u = parseFloat(document.getElementById('cfgUah').value);
   const d = parseFloat(document.getElementById('cfgUsd').value);
   const p = document.getElementById('cfgPin').value.trim();
+  if (!Number.isFinite(u) || u < 0 || !Number.isFinite(d) || d < 0 || (p && p.length < 4)) { notify('Проверьте тарифы и PIN (минимум 4 символа).'); return; }
+  const old = {feeUah:state.feeUah,feeUsd:state.feeUsd,pin:state.pin};
   if (!isNaN(u) && u >= 0) state.feeUah = u;
   if (!isNaN(d) && d >= 0) state.feeUsd = d;
   if (p.length >= 4) state.pin = p;
-  saveState();
+  if (!saveState()) { Object.assign(state,old); return; }
   updateFeeLabels();
   closeModal('adminModal');
   notify('Настройки сохранены!');
 }
 
+function closeAdminForModeration() { closeModal('adminModal'); state.adminUnlocked = true; notify('Откройте карточку для удаления. Для выхода из режима снова откройте настройки и нажмите «Выйти».'); }
 function lockAdmin() {
   state.adminUnlocked = false;
   closeModal('adminModal');
@@ -1309,6 +1392,7 @@ function lockAdmin() {
 }
 
 loadState();
+applyTheme();
 initSelectors();
 setLang(state.lang);
 initTelegram();
