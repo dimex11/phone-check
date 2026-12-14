@@ -275,7 +275,7 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V10: каталог, черновики, модерация и тестовые фотографии. Видео, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V11: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -389,9 +389,9 @@
       <small id="photoHint" style="color:#b45309; font-weight:600;">JPEG, PNG, WebP — до 10 МБ на фото</small>
     </div>
     <div class="f-group">
-      <label>Видео включения и работы смартфона (1 видео) *</label>
-      <input type="file" id="sVideo" disabled accept="video/*" onchange="checkMedia()">
-      <small id="videoHint" style="color:#b45309; font-weight:600;">Загрузка видео пока отключена</small>
+      <label>Видео включения и работы смартфона (необязательно для теста)</label>
+      <input type="file" id="sVideo" accept="video/mp4,.mp4" onchange="checkMedia()">
+      <small id="videoHint" style="color:#b45309; font-weight:600;">MP4 — до 50 МиБ</small>
     </div>
     <div class="rule-item" id="publishFeeNote"></div>
     <button class="btn btn-primary btn-full" onclick="publishListing()">Создать тестовый черновик</button>
@@ -944,7 +944,7 @@ function updateFeeLabels(overrideCountry) {
 
   const feeNote = document.getElementById('publishFeeNote');
   if (true) {
-    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.';
+    feeNote.innerHTML = 'Тестовый черновик без оплаты, с тестовыми фото и видео. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.';
   } else {
     feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
@@ -1215,6 +1215,30 @@ async function api(action, extra = {}, endpoint = LISTINGS_URL) {
 }
 const MEDIA_URL = AUTH_URL.replace(/telegram-auth$/, 'media-api');
 const media = (action, extra={}) => api(action, extra, MEDIA_URL);
+function validateVideo(f) {
+ if(f && (f.type!=='video/mp4' || f.size<16 || f.size>50*1024*1024)) throw new Error('Допустимо одно MP4 до 50 МиБ.');
+}
+async function uploadVideo(id,file,status) {
+ validateVideo(file); status.textContent='Подготовка видео…';
+ const d=await media('prepare_video',{listing_id:id,size:file.size,mime_type:file.type});
+ const u=new URL(d.upload_url); if(u.origin!==new URL(MEDIA_URL).origin) throw new Error('Некорректный адрес загрузки');
+ status.textContent='Загрузка видео…';
+ const form=new FormData(); form.append('cacheControl','3600'); form.append('',file);
+ const res=await fetch(u.href,{method:'PUT',headers:{'x-upsert':'false'},body:form,signal:AbortSignal.timeout(300000)});
+ if(!res.ok) throw new Error('Ошибка загрузки видео: '+res.status);
+ status.textContent='Проверка видео…'; await media('finish_video',{listing_id:id,path:d.path}); status.textContent='Видео сохранено';
+}
+function videoPanel(r,editable=false) {
+ const panel=document.createElement('div');panel.className='rule-item';
+ const status=document.createElement('div');status.textContent='Видео: '+(r.video_url?'есть':'нет');
+ const player=document.createElement('video');player.controls=true;player.playsInline=true;player.preload='none';player.style.cssText='width:100%;max-height:360px;display:none';
+ const load=document.createElement('button');load.className='btn';load.textContent='Показать / обновить видео';
+ load.onclick=async()=>{load.disabled=true;try{const d=await media('get_video',{listing_id:r.id});if(!panel.isConnected)return;if(!d.video){status.textContent='Видео отсутствует';return;}player.src=d.video;player.style.display='block';status.textContent='Ссылка действует 5 минут';}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
+ player.onerror=()=>{status.textContent='Не удалось воспроизвести. Обновите ссылку или проверьте кодек MP4.';};panel.append(status,load,player);
+ if(editable && r.status==='pending' && r.is_test===true && !r.video_url){const input=document.createElement('input');input.type='file';input.accept='video/mp4,.mp4';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить видео';btn.onclick=async()=>{const f=input.files[0];if(!f)return;btn.disabled=true;input.disabled=true;try{await uploadVideo(r.id,f,status);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;}};panel.append(input,btn);}
+ return panel;
+}
+
 function validatePhotos(files, max=10) {
   if (files.length > max) throw new Error('Слишком много фотографий. Осталось мест: '+max);
   for (const f of files) if (!['image/jpeg','image/png','image/webp'].includes(f.type) || !f.size || f.size > 10*1024*1024) throw new Error('Допустимы JPEG, PNG, WebP до 10 МБ.');
@@ -1242,7 +1266,7 @@ function photoPanel(r, editable=false) {
 let catalogRequest = 0;
 function mapListing(r) {
   const c = COUNTRIES.find(c => c.curCode === r.currency);
-  return {id:r.id, brand:r.brand, model:r.model, memory:r.memory, price:Number(r.price), currency:r.currency, priceUSD:Number(r.price)/(c?.rate || 1), country:r.country, condition:r.condition, lock:r.lock_status, credit:r.credit_status, desc:r.description, tg:r.telegram_username, phone:r.phone, photos:[], hasVideo:false, likes:0, dislikes:0, chat:[], status:r.status};
+  return {id:r.id, brand:r.brand, model:r.model, memory:r.memory, price:Number(r.price), currency:r.currency, priceUSD:Number(r.price)/(c?.rate || 1), country:r.country, condition:r.condition, lock:r.lock_status, credit:r.credit_status, desc:r.description, tg:r.telegram_username, phone:r.phone, photos:[], hasVideo:!!r.video_url, likes:0, dislikes:0, chat:[], status:r.status};
 }
 async function refreshCatalog() {
   const seq = ++catalogRequest, status = document.getElementById('catalogStatus');
@@ -1272,7 +1296,7 @@ function showServerList(title, rows, own) {
       btn.onclick = () => askConfirm('Архивировать объявление?', async () => { btn.disabled=true; try { await api('archive',{id:r.id}); await refreshCatalog(); await showMine(); } catch(e) { notify(e.message); } finally { btn.disabled=false; } });
       box.appendChild(btn);
     }
-    if (own) box.append(photoPanel(r,true));
+    if (own) box.append(photoPanel(r,true),videoPanel(r,true));
     body.appendChild(box);
   }
   openModal('viewModal');
@@ -1285,7 +1309,8 @@ async function publishListing() {
   const listing = {brand:val('sBrand'), model:val('sModel'), memory:val('sMemory'), price:Number(val('sPrice')), currency:getCountryByCode(country).curCode, country, condition:val('sCondition'), lock_status:val('sLock'), credit_status:val('sCredit'), description:val('sDesc')};
   if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify('Заполните модель, цену и описание.'); return; }
   const input=document.getElementById('sPhotos'), files=[...input.files], hint=document.getElementById('photoHint');
-  try { validatePhotos(files); } catch(e) { notify(e.message); return; }
+  const videoInput=document.getElementById("sVideo"), video=videoInput.files[0];
+  try { validatePhotos(files); validateVideo(video); } catch(e) { notify(e.message); return; }
   publishing = true;
   let created=false;
   try {
@@ -1293,11 +1318,12 @@ async function publishListing() {
     created=true;
     if (!result.listing?.id) throw new Error('Сервер не вернул ID черновика');
     if(files.length) await uploadPhotos(result.listing.id,files,hint);
+    if(video) await uploadVideo(result.listing.id,video,document.getElementById("videoHint"));
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
-    input.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
-  } catch(e) { if(created){closeModal('sellModal');input.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото можно добавить там.'); }
+    input.value=''; videoInput.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
+  } catch(e) { if(created){closeModal('sellModal');input.value='';videoInput.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото и видео можно добавить там.'); }
   finally { publishing = false; }
 }
 
@@ -1308,6 +1334,7 @@ function openDetails(id) {
   const body = document.getElementById('vBody');
   body.innerHTML = '';
 
+  if(item.hasVideo) body.append(videoPanel({id:item.id,video_url:true}));
   const gal = document.createElement('div');
   gal.className = 'gallery';
   item.photos.forEach(src => {
@@ -1323,7 +1350,7 @@ function openDetails(id) {
     ['Состояние', item.condition],
     ['Блокировка', item.lock],
     ['Кредит / Рассрочка', item.credit],
-    ['Видео проверки', item.hasVideo ? 'Файл выбран; просмотр требует подключения хранилища' : 'Нет']
+    ['Видео проверки', item.hasVideo ? 'Есть видео' : 'Нет']
   ];
   rows.forEach(r => {
     const tr = document.createElement('tr');
@@ -1500,7 +1527,7 @@ function renderModerationDetail(r, fromTest = false) {
     const tr = table.insertRow(); tr.insertCell().textContent = label; const td = tr.insertCell(); td.textContent = value ?? '—'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
   }
   const desc = document.createElement('div'); desc.className='desc-box'; desc.style.whiteSpace='pre-wrap'; desc.textContent = r.description || 'Нет описания';
-  body.append(table,desc,photoPanel(r));
+  body.append(table,desc,photoPanel(r),videoPanel(r));
   const actions = document.createElement('div'); actions.className='actions-row'; actions.style.marginTop='12px';
   const add = (label,action,message,primary=false) => actions.append(moderationButton(label, () => {
     if (moderationBusy) return;
