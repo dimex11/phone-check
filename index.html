@@ -275,7 +275,7 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V9: каталог, черновики и модерация на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V10: каталог, черновики, модерация и тестовые фотографии. Видео, рейтинги, комментарии и оплата пока недоступны.</div>
   <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -384,9 +384,9 @@
       </div>
     </div>
     <div class="f-group">
-      <label>Фото со всех сторон (минимум 6 качественных фото) *</label>
-      <input type="file" id="sPhotos" disabled accept="image/*" multiple onchange="checkMedia()">
-      <small id="photoHint" style="color:#b45309; font-weight:600;">Загрузка фото пока отключена</small>
+      <label>Фото (до 10, для теста можно 1)</label>
+      <input type="file" id="sPhotos" accept="image/jpeg,image/png,image/webp" multiple onchange="checkMedia()">
+      <small id="photoHint" style="color:#b45309; font-weight:600;">JPEG, PNG, WebP — до 10 МБ на фото</small>
     </div>
     <div class="f-group">
       <label>Видео включения и работы смартфона (1 видео) *</label>
@@ -1168,8 +1168,8 @@ function checkMedia() {
   const pHint = document.getElementById('photoHint');
   const vHint = document.getElementById('videoHint');
 
-  pHint.textContent = 'Выбрано: ' + pCount + ' из 6 мин.';
-  pHint.style.color = pCount >= 6 ? '#15803d' : '#b45309';
+  pHint.textContent = 'Выбрано: ' + pCount + ' из 10 макс.';
+  pHint.style.color = pCount > 0 && pCount <= 10 ? '#15803d' : '#b45309';
 
   vHint.textContent = vCount > 0 ? 'Видео прикреплено ✓' : 'Видео не выбрано';
   vHint.style.color = vCount > 0 ? '#15803d' : '#b45309';
@@ -1199,13 +1199,13 @@ function compressImage(file) {
 }
 
 const LISTINGS_URL = AUTH_URL.replace(/telegram-auth$/, 'listings-api');
-async function api(action, extra = {}) {
+async function api(action, extra = {}, endpoint = LISTINGS_URL) {
   if (!serverProfile || !sessionToken) throw new Error('Откройте приложение через Telegram.');
   if (Date.now() >= sessionExpiresAt) { clearSession(); throw new Error('Срок сессии истёк. Откройте Mini App заново.'); }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), endpoint === LISTINGS_URL ? 15000 : 90000);
   try {
-    const res = await fetch(LISTINGS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...extra, action, session_token:sessionToken}), signal:controller.signal, cache:'no-store'});
+    const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...extra, action, session_token:sessionToken}), signal:controller.signal, cache:'no-store'});
     const data = await res.json();
     if (res.status === 401) { clearSession(); throw new Error('Сессия недействительна. Закройте и заново откройте Mini App.'); }
     if (!sessionToken || Date.now() >= sessionExpiresAt) { clearSession(); throw new Error('Сессия завершена. Откройте Mini App заново.'); }
@@ -1213,6 +1213,32 @@ async function api(action, extra = {}) {
     return data;
   } finally { clearTimeout(timer); }
 }
+const MEDIA_URL = AUTH_URL.replace(/telegram-auth$/, 'media-api');
+const media = (action, extra={}) => api(action, extra, MEDIA_URL);
+function validatePhotos(files, max=10) {
+  if (files.length > max) throw new Error('Слишком много фотографий. Осталось мест: '+max);
+  for (const f of files) if (!['image/jpeg','image/png','image/webp'].includes(f.type) || !f.size || f.size > 10*1024*1024) throw new Error('Допустимы JPEG, PNG, WebP до 10 МБ.');
+}
+async function uploadPhotos(id, files, progress) {
+  let count=0;
+  for (const file of files) {
+    progress.textContent='Загрузка '+(count+1)+' / '+files.length;
+    const encoded=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('Ошибка чтения фото'));r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(file);});
+    await media('upload_photo',{listing_id:id,photo_base64:encoded,mime_type:file.type});
+    count++;
+  }
+}
+function photoPanel(r, editable=false) {
+  const panel=document.createElement('div'); panel.className='rule-item';
+  const status=document.createElement('div'); status.textContent='Фото: '+(r.photos?.length||0);
+  const gallery=document.createElement('div'); gallery.className='gallery';
+  const load=document.createElement('button'); load.className='btn'; load.textContent='Показать / обновить фото';
+  load.onclick=async()=>{load.disabled=true;gallery.replaceChildren();try{const d=await media('get_photos',{listing_id:r.id});if(!panel.isConnected)return;status.textContent='Фото: '+d.photos.length;for(const src of d.photos){const img=document.createElement('img');img.alt='Фото объявления';img.referrerPolicy='no-referrer';img.style.maxWidth='100%';img.src=src;gallery.append(img);}}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
+  panel.append(status,load,gallery);
+  if(editable && r.status==='pending' && r.is_test===true){const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/jpeg,image/png,image/webp';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить фото';btn.onclick=async()=>{if(!input.files.length)return;btn.disabled=true;input.disabled=true;try{validatePhotos([...input.files],10-(r.photos?.length||0));await uploadPhotos(r.id,[...input.files],status);await showMine();}catch(e){notify(e.message+' Проверьте сохранённые фото перед повтором.');await showMine();}finally{btn.disabled=false;input.disabled=false;}};panel.append(input,btn);}
+  return panel;
+}
+
 let catalogRequest = 0;
 function mapListing(r) {
   const c = COUNTRIES.find(c => c.curCode === r.currency);
@@ -1246,6 +1272,7 @@ function showServerList(title, rows, own) {
       btn.onclick = () => askConfirm('Архивировать объявление?', async () => { btn.disabled=true; try { await api('archive',{id:r.id}); await refreshCatalog(); await showMine(); } catch(e) { notify(e.message); } finally { btn.disabled=false; } });
       box.appendChild(btn);
     }
+    if (own) box.append(photoPanel(r,true));
     body.appendChild(box);
   }
   openModal('viewModal');
@@ -1257,14 +1284,20 @@ async function publishListing() {
   const country = val('sCountry');
   const listing = {brand:val('sBrand'), model:val('sModel'), memory:val('sMemory'), price:Number(val('sPrice')), currency:getCountryByCode(country).curCode, country, condition:val('sCondition'), lock_status:val('sLock'), credit_status:val('sCredit'), description:val('sDesc')};
   if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify('Заполните модель, цену и описание.'); return; }
+  const input=document.getElementById('sPhotos'), files=[...input.files], hint=document.getElementById('photoHint');
+  try { validatePhotos(files); } catch(e) { notify(e.message); return; }
   publishing = true;
+  let created=false;
   try {
-    await api('create',{listing});
+    const result=await api('create',{listing});
+    created=true;
+    if (!result.listing?.id) throw new Error('Сервер не вернул ID черновика');
+    if(files.length) await uploadPhotos(result.listing.id,files,hint);
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
-    notify('Тестовый черновик сохранён на сервере. Статус: на модерации. Ожидает модерации.');
-  } catch(e) { notify(e.message + ' Перед повтором проверьте «Мои объявления».'); }
+    input.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
+  } catch(e) { if(created){closeModal('sellModal');input.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото можно добавить там.'); }
   finally { publishing = false; }
 }
 
@@ -1467,7 +1500,7 @@ function renderModerationDetail(r, fromTest = false) {
     const tr = table.insertRow(); tr.insertCell().textContent = label; const td = tr.insertCell(); td.textContent = value ?? '—'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
   }
   const desc = document.createElement('div'); desc.className='desc-box'; desc.style.whiteSpace='pre-wrap'; desc.textContent = r.description || 'Нет описания';
-  body.append(table,desc);
+  body.append(table,desc,photoPanel(r));
   const actions = document.createElement('div'); actions.className='actions-row'; actions.style.marginTop='12px';
   const add = (label,action,message,primary=false) => actions.append(moderationButton(label, () => {
     if (moderationBusy) return;
