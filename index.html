@@ -223,7 +223,7 @@
         <div class="lang-menu" id="langMenu"></div>
       </div>
       <button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Переключить тему">🌙</button>
-      <button class="btn" onclick="openAdmin()" title="Настройки">🔒⚙️</button>
+      <button class="btn" id="adminEntry" hidden style="display:none" onclick="openAdmin()" title="Настройки">🔒⚙️</button>
     </div>
 
     <div class="country-bar">
@@ -275,7 +275,7 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V8: каталог, черновики и модерация на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V9: каталог, черновики и модерация на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
   <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -441,6 +441,7 @@
       <input type="password" id="cfgPin" placeholder="Новый PIN">
     </div>
     <button class="btn btn-full" onclick="closeAdminForModeration()" style="margin-bottom:8px">Модерация объявлений</button>
+    <button class="btn btn-full" onclick="openTestCatalog()" style="margin-bottom:8px">Тестовый каталог администратора</button>
     <h3 style="margin:14px 0 8px">💳 Способы оплаты</h3>
     <div class="rule-item">Локальная тестовая настройка. Не вводите реальные реквизиты до подключения защищённого сервера. Никогда не вводите CVV, PIN карты, пароли или seed-фразы.</div>
     <div id="paymentList"></div>
@@ -459,7 +460,7 @@ let sessionToken = null;
 let sessionExpiresAt = 0;
 function clearSession() {
   sessionToken = null; sessionExpiresAt = 0; serverProfile = null;
-  state.adminUnlocked = false; ++catalogRequest;
+  state.adminUnlocked = false; setAdminVisibility(false); ++catalogRequest;
   state.items = []; renderListings();
   document.getElementById('sTg').value = '';
   for (const id of ['adminModal','pinModal','viewModal']) closeModal(id);
@@ -483,6 +484,7 @@ async function authenticateTelegram() {
     sessionExpiresAt = expiry;
     serverProfile = data.profile;
     await refreshCatalog();
+    try { await api("admin_check"); setAdminVisibility(true); } catch(e) { setAdminVisibility(false); }
     if (!serverProfile || !sessionToken) return;
     status.textContent = '✓ Telegram: профиль подтверждён' + (serverProfile.username ? ' (@' + serverProfile.username + ')' : '');
     if (serverProfile.username) document.getElementById('sTg').value = '@' + serverProfile.username;
@@ -942,7 +944,7 @@ function updateFeeLabels(overrideCountry) {
 
   const feeNote = document.getElementById('publishFeeNote');
   if (true) {
-    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. Публикация только после модерации. Реальные продажи пока не запускаем.';
+    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.';
   } else {
     feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
@@ -1225,7 +1227,7 @@ async function refreshCatalog() {
     const country = getSelectedCountry().code;
     const data = await api('catalog', country === 'ALL' ? {} : {country});
     if (seq !== catalogRequest) return;
-    state.items = data.listings.map(mapListing); renderListings();
+    state.items = data.listings.filter(r => r.is_test === false).map(mapListing); renderListings();
     status.textContent = 'Облачный каталог: ' + state.items.length + ' (до 50 последних объявлений).';
   } catch(e) { if (seq === catalogRequest) status.textContent = e.message; }
 }
@@ -1238,7 +1240,7 @@ function showServerList(title, rows, own) {
   if (!rows.length) body.textContent = 'Объявлений пока нет.';
   for (const r of rows) {
     const box = document.createElement('div'); box.className = 'rule-item';
-    box.textContent = r.brand + ' ' + r.model + ' — ' + r.price + ' ' + r.currency + ' · ' + r.status;
+    box.textContent = r.brand + ' ' + r.model + ' — ' + r.price + ' ' + r.currency + ' · ' + statusLabel(r.status);
     if (own && r.status !== 'archived') {
       const btn = document.createElement('button'); btn.className='btn'; btn.textContent='Архивировать';
       btn.onclick = () => askConfirm('Архивировать объявление?', async () => { btn.disabled=true; try { await api('archive',{id:r.id}); await refreshCatalog(); await showMine(); } catch(e) { notify(e.message); } finally { btn.disabled=false; } });
@@ -1261,7 +1263,7 @@ async function publishListing() {
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
-    notify('Тестовый черновик сохранён на сервере. Статус: pending. Ожидает модерации.');
+    notify('Тестовый черновик сохранён на сервере. Статус: на модерации. Ожидает модерации.');
   } catch(e) { notify(e.message + ' Перед повтором проверьте «Мои объявления».'); }
   finally { publishing = false; }
 }
@@ -1339,6 +1341,7 @@ function submitPin() {
   closeModal('pinModal');
   openAdmin();
 }
+function setAdminVisibility(allowed) { const b = document.getElementById("adminEntry"); b.hidden = !allowed; b.style.display = allowed ? "" : "none"; }
 async function openAdmin() {
   try { await api("admin_check"); } catch(e) { state.adminUnlocked = false; notify(e.message); return; }
   if (!state.adminUnlocked) {
@@ -1411,7 +1414,22 @@ function saveAdmin() {
 async function closeAdminForModeration() { if (!state.adminUnlocked) return; try { const data = await api('moderation_queue'); closeModal('adminModal'); showModerationQueue(data.listings); } catch(e) { notify(e.message); } }
 
 let moderationBusy = false;
-const moderationStatus = {pending:'На модерации',active:'Опубликовано',rejected:'Отклонено',archived:'В архиве',sold:'Продано'};
+const moderationStatus = {pending:'На модерации',active:'Одобрено',rejected:'Отклонено',archived:'В архиве',sold:'Продано'};
+const statusTranslations = {uk:['На модерації','Схвалено','Відхилено','В архіві','Продано'],en:['Pending','Approved','Rejected','Archived','Sold'],pl:['Do moderacji','Zatwierdzono','Odrzucono','W archiwum','Sprzedano'],de:['In Prüfung','Genehmigt','Abgelehnt','Archiviert','Verkauft']};
+function statusLabel(status) { const i = Object.keys(moderationStatus).indexOf(status); return statusTranslations[state.lang]?.[i] || moderationStatus[status] || status; }
+function localDate(value) { const d = new Date(value); return value && Number.isFinite(d.getTime()) ? d.toLocaleString({ru:'ru-RU',uk:'uk-UA',en:'en-GB',pl:'pl-PL',de:'de-DE'}[state.lang],{dateStyle:'short',timeStyle:'short'}) : '—'; }
+async function openTestCatalog() { if (!state.adminUnlocked) return; closeModal('adminModal'); await reloadTestCatalog(); }
+async function reloadTestCatalog() {
+  try { const data = await api('admin_test_catalog'); showTestCatalog(data.listings.filter(r => r.is_test === true && r.status === 'active')); } catch(e) { notify(e.message); }
+}
+function showTestCatalog(rows) {
+  document.getElementById('vTitle').textContent = 'Тестовый каталог (' + rows.length + ')';
+  const body = document.getElementById('vBody'); body.replaceChildren();
+  const note = document.createElement('p'); note.className='rule-item'; note.textContent='Только для администратора. Не для продажи. До 50 объявлений по всем странам.'; body.append(note,moderationButton('↻ Обновить',reloadTestCatalog));
+  if (!rows.length) { const p=document.createElement('p'); p.textContent='Одобренных тестовых объявлений пока нет.'; body.append(p); }
+  for (const r of rows) { const box=document.createElement('div'); box.className='rule-item'; const title=document.createElement('div'); title.textContent=r.brand+' '+r.model+' — '+r.price+' '+r.currency+' · '+statusLabel(r.status); box.append(title,moderationButton('Просмотреть',()=>viewModeration(r.id,true))); body.append(box); }
+  openModal('viewModal');
+}
 function moderationButton(label, handler, primary = false) {
   const b = document.createElement('button');
   b.className = 'btn' + (primary ? ' btn-primary' : '');
@@ -1429,23 +1447,23 @@ function showModerationQueue(rows) {
   for (const r of rows) {
     const box = document.createElement('div'); box.className = 'rule-item';
     const title = document.createElement('b'); title.textContent = r.brand + ' ' + r.model;
-    const info = document.createElement('div'); info.textContent = r.price + ' ' + r.currency + ' · ' + (moderationStatus[r.status] || r.status);
+    const info = document.createElement('div'); info.textContent = r.price + ' ' + r.currency + ' · ' + statusLabel(r.status);
     box.append(title, info, moderationButton('Просмотреть', () => viewModeration(r.id))); body.append(box);
   }
   openModal('viewModal');
 }
-async function viewModeration(id) {
+async function viewModeration(id, fromTest = false) {
   if (moderationBusy) return;
   moderationBusy = true;
-  try { const data = await api('admin_view', {id}); renderModerationDetail(data.listing); }
+  try { const data = await api('admin_view', {id}); renderModerationDetail(data.listing, fromTest); }
   catch(e) { notify(e.message); } finally { moderationBusy = false; }
 }
-function renderModerationDetail(r) {
+function renderModerationDetail(r, fromTest = false) {
   document.getElementById('vTitle').textContent = r.brand + ' ' + r.model;
   const body = document.getElementById('vBody'); body.replaceChildren();
-  body.append(moderationButton('← К очереди', reloadModeration));
+  body.append(moderationButton(fromTest ? '← К тестовому каталогу' : '← К очереди', fromTest ? reloadTestCatalog : reloadModeration));
   const table = document.createElement('table'); table.className = 'spec-table';
-  for (const [label,value] of [['ID',r.id],['Продавец',r.seller_id],['Память',r.memory],['Цена',r.price+' '+r.currency],['Страна',r.country],['Состояние',r.condition],['Блокировка',r.lock_status],['Кредит',r.credit_status],['Telegram',r.telegram_username],['Телефон',r.phone],['Фото',Array.isArray(r.photos)?r.photos.length:0],['Видео',r.video_url?'Есть':'Нет'],['Статус',moderationStatus[r.status]||r.status],['Создано',r.created_at],['Обновлено',r.updated_at]]) {
+  for (const [label,value] of [['ID',r.id],['Продавец',r.seller_id],['Память',r.memory],['Цена',r.price+' '+r.currency],['Страна',r.country],['Состояние',r.condition],['Блокировка',r.lock_status],['Кредит',r.credit_status],['Telegram',r.telegram_username],['Телефон',r.phone],['Фото',Array.isArray(r.photos)?r.photos.length:0],['Видео',r.video_url?'Есть':'Нет'],['Тип',r.is_test === true ? 'Тестовое' : 'Не тестовое'],['Статус',statusLabel(r.status)],['Создано',localDate(r.created_at)],['Обновлено',localDate(r.updated_at)]]) {
     const tr = table.insertRow(); tr.insertCell().textContent = label; const td = tr.insertCell(); td.textContent = value ?? '—'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
   }
   const desc = document.createElement('div'); desc.className='desc-box'; desc.style.whiteSpace='pre-wrap'; desc.textContent = r.description || 'Нет описания';
@@ -1453,24 +1471,24 @@ function renderModerationDetail(r) {
   const actions = document.createElement('div'); actions.className='actions-row'; actions.style.marginTop='12px';
   const add = (label,action,message,primary=false) => actions.append(moderationButton(label, () => {
     if (moderationBusy) return;
-    askConfirm(message, () => performModeration(action,r.id), label, !primary);
+    askConfirm(message, () => performModeration(action,r.id,fromTest), label, !primary);
   },primary));
   if (r.status === 'pending') {
-    add('Одобрить','admin_approve','Опубликовать объявление в общем каталоге? Не публикуйте тестовые объявления и товары без обязательных медиа.',true);
+    if (r.is_test === true) add('Одобрить','admin_approve','Одобрить только для закрытого тестового каталога? Реальная продажа не разрешена.',true);
     add('Отклонить','admin_reject','Отклонить объявление?');
   }
   if (r.status !== 'archived') add('В архив','admin_archive','Переместить объявление в архив без удаления данных?');
   body.append(actions); openModal('viewModal');
 }
-async function performModeration(action,id) {
+async function performModeration(action,id,fromTest = false) {
   if (moderationBusy) return;
   moderationBusy = true;
   const buttons = [...document.querySelectorAll('#vBody button')]; buttons.forEach(b=>b.disabled=true);
   try {
     const data = await api(action,{id});
     await refreshCatalog();
-    await reloadModeration();
-    notify('Статус: ' + (moderationStatus[data.listing.status] || data.listing.status));
+    await (fromTest ? reloadTestCatalog() : reloadModeration());
+    notify('Статус: ' + statusLabel(data.listing.status));
   } catch(e) { notify(e.message + ' Обновите очередь перед повтором.'); }
   finally { moderationBusy=false; buttons.forEach(b=>b.disabled=false); }
 }
