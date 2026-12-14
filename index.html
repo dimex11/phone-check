@@ -275,7 +275,7 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V7: каталог и черновики на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V8: каталог, черновики и модерация на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
   <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -502,10 +502,10 @@ function notify(message) {
   }
   window.alert(message);
 }
-function askConfirm(message, callback) {
+function askConfirm(message, callback, label = 'Удалить', destructive = true) {
   if (tgSupported('6.2') && typeof tgApp.showPopup === 'function') {
     try {
-      tgApp.showPopup({message, buttons:[{id:'yes',type:'destructive',text:'Удалить'},{type:'cancel'}]}, id => { if (id === 'yes') callback(); });
+      tgApp.showPopup({message, buttons:[{id:'yes',type:destructive ? 'destructive' : 'default',text:label},{type:'cancel'}]}, id => { if (id === 'yes') callback(); });
       return;
     } catch (e) {}
   }
@@ -942,7 +942,7 @@ function updateFeeLabels(overrideCountry) {
 
   const feeNote = document.getElementById('publishFeeNote');
   if (true) {
-    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. Публичная публикация отключена.';
+    feeNote.innerHTML = 'Тестовый черновик без оплаты и медиа. Публикация только после модерации. Реальные продажи пока не запускаем.';
   } else {
     feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
@@ -1261,7 +1261,7 @@ async function publishListing() {
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
-    notify('Тестовый черновик сохранён на сервере. Статус: pending. Публикация пока недоступна.');
+    notify('Тестовый черновик сохранён на сервере. Статус: pending. Ожидает модерации.');
   } catch(e) { notify(e.message + ' Перед повтором проверьте «Мои объявления».'); }
   finally { publishing = false; }
 }
@@ -1408,7 +1408,73 @@ function saveAdmin() {
   notify('Локальные настройки сохранены. Серверные тарифы не изменены.');
 }
 
-async function closeAdminForModeration() { if (!state.adminUnlocked) return; try { const data = await api('moderation_queue'); closeModal('adminModal'); showServerList('Очередь модерации', data.listings, false); } catch(e) { notify(e.message); } }
+async function closeAdminForModeration() { if (!state.adminUnlocked) return; try { const data = await api('moderation_queue'); closeModal('adminModal'); showModerationQueue(data.listings); } catch(e) { notify(e.message); } }
+
+let moderationBusy = false;
+const moderationStatus = {pending:'На модерации',active:'Опубликовано',rejected:'Отклонено',archived:'В архиве',sold:'Продано'};
+function moderationButton(label, handler, primary = false) {
+  const b = document.createElement('button');
+  b.className = 'btn' + (primary ? ' btn-primary' : '');
+  b.textContent = label; b.onclick = handler; return b;
+}
+async function reloadModeration() {
+  try { const data = await api('moderation_queue'); showModerationQueue(data.listings); }
+  catch(e) { notify(e.message); }
+}
+function showModerationQueue(rows) {
+  document.getElementById('vTitle').textContent = 'Очередь модерации (' + rows.length + ')';
+  const body = document.getElementById('vBody'); body.replaceChildren();
+  body.append(moderationButton('↻ Обновить', reloadModeration));
+  if (!rows.length) { const p = document.createElement('p'); p.textContent = 'Нет объявлений на модерации.'; body.append(p); }
+  for (const r of rows) {
+    const box = document.createElement('div'); box.className = 'rule-item';
+    const title = document.createElement('b'); title.textContent = r.brand + ' ' + r.model;
+    const info = document.createElement('div'); info.textContent = r.price + ' ' + r.currency + ' · ' + (moderationStatus[r.status] || r.status);
+    box.append(title, info, moderationButton('Просмотреть', () => viewModeration(r.id))); body.append(box);
+  }
+  openModal('viewModal');
+}
+async function viewModeration(id) {
+  if (moderationBusy) return;
+  moderationBusy = true;
+  try { const data = await api('admin_view', {id}); renderModerationDetail(data.listing); }
+  catch(e) { notify(e.message); } finally { moderationBusy = false; }
+}
+function renderModerationDetail(r) {
+  document.getElementById('vTitle').textContent = r.brand + ' ' + r.model;
+  const body = document.getElementById('vBody'); body.replaceChildren();
+  body.append(moderationButton('← К очереди', reloadModeration));
+  const table = document.createElement('table'); table.className = 'spec-table';
+  for (const [label,value] of [['ID',r.id],['Продавец',r.seller_id],['Память',r.memory],['Цена',r.price+' '+r.currency],['Страна',r.country],['Состояние',r.condition],['Блокировка',r.lock_status],['Кредит',r.credit_status],['Telegram',r.telegram_username],['Телефон',r.phone],['Фото',Array.isArray(r.photos)?r.photos.length:0],['Видео',r.video_url?'Есть':'Нет'],['Статус',moderationStatus[r.status]||r.status],['Создано',r.created_at],['Обновлено',r.updated_at]]) {
+    const tr = table.insertRow(); tr.insertCell().textContent = label; const td = tr.insertCell(); td.textContent = value ?? '—'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
+  }
+  const desc = document.createElement('div'); desc.className='desc-box'; desc.style.whiteSpace='pre-wrap'; desc.textContent = r.description || 'Нет описания';
+  body.append(table,desc);
+  const actions = document.createElement('div'); actions.className='actions-row'; actions.style.marginTop='12px';
+  const add = (label,action,message,primary=false) => actions.append(moderationButton(label, () => {
+    if (moderationBusy) return;
+    askConfirm(message, () => performModeration(action,r.id), label, !primary);
+  },primary));
+  if (r.status === 'pending') {
+    add('Одобрить','admin_approve','Опубликовать объявление в общем каталоге? Не публикуйте тестовые объявления и товары без обязательных медиа.',true);
+    add('Отклонить','admin_reject','Отклонить объявление?');
+  }
+  if (r.status !== 'archived') add('В архив','admin_archive','Переместить объявление в архив без удаления данных?');
+  body.append(actions); openModal('viewModal');
+}
+async function performModeration(action,id) {
+  if (moderationBusy) return;
+  moderationBusy = true;
+  const buttons = [...document.querySelectorAll('#vBody button')]; buttons.forEach(b=>b.disabled=true);
+  try {
+    const data = await api(action,{id});
+    await refreshCatalog();
+    await reloadModeration();
+    notify('Статус: ' + (moderationStatus[data.listing.status] || data.listing.status));
+  } catch(e) { notify(e.message + ' Обновите очередь перед повтором.'); }
+  finally { moderationBusy=false; buttons.forEach(b=>b.disabled=false); }
+}
+
 function lockAdmin() {
   state.adminUnlocked = false;
   closeModal('adminModal');
