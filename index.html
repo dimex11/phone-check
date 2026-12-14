@@ -275,7 +275,7 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V6: каталог и черновики на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V7: каталог и черновики на сервере. Медиа, рейтинги, комментарии и оплата пока недоступны.</div>
   <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -455,6 +455,17 @@
 <script>
 const AUTH_URL = 'https://zltjuhxydkeedxniqlsw.supabase.co/functions/v1/telegram-auth';
 let serverProfile = null;
+let sessionToken = null;
+let sessionExpiresAt = 0;
+function clearSession() {
+  sessionToken = null; sessionExpiresAt = 0; serverProfile = null;
+  state.adminUnlocked = false; ++catalogRequest;
+  state.items = []; renderListings();
+  document.getElementById('sTg').value = '';
+  for (const id of ['adminModal','pinModal','viewModal']) closeModal(id);
+  document.getElementById('authStatus').textContent = 'Сессия недействительна. Закройте и заново откройте Mini App.';
+  document.getElementById('catalogStatus').textContent = 'Требуется авторизация Telegram.';
+}
 async function authenticateTelegram() {
   const status = document.getElementById('authStatus');
   if (!tgApp || !tgApp.initData) { status.textContent = 'Режим просмотра: для регистрации откройте приложение через Telegram.'; return; }
@@ -466,12 +477,17 @@ async function authenticateTelegram() {
     const data = await response.json();
     if (!response.ok || data.success !== true || !data.profile || !data.profile.id) throw new Error('auth');
     if (data.profile.is_blocked === true) { status.textContent = 'Доступ к серверному профилю ограничен.'; return; }
+    const expiry = Date.parse(data.expires_at);
+    if (typeof data.session_token !== 'string' || !/^[a-f0-9]{64}$/.test(data.session_token) || !Number.isFinite(expiry) || expiry <= Date.now()) throw new Error('session');
+    sessionToken = data.session_token;
+    sessionExpiresAt = expiry;
     serverProfile = data.profile;
     await refreshCatalog();
+    if (!serverProfile || !sessionToken) return;
     status.textContent = '✓ Telegram: профиль подтверждён' + (serverProfile.username ? ' (@' + serverProfile.username + ')' : '');
     if (serverProfile.username) document.getElementById('sTg').value = '@' + serverProfile.username;
   } catch (e) {
-    serverProfile = null;
+    clearSession();
     status.textContent = 'Не удалось подтвердить профиль. Закройте и заново откройте приложение через Telegram.';
   } finally { clearTimeout(timeout); }
 }
@@ -1182,13 +1198,15 @@ function compressImage(file) {
 
 const LISTINGS_URL = AUTH_URL.replace(/telegram-auth$/, 'listings-api');
 async function api(action, extra = {}) {
-  if (!serverProfile || !tgApp?.initData) throw new Error('Откройте приложение через Telegram.');
+  if (!serverProfile || !sessionToken) throw new Error('Откройте приложение через Telegram.');
+  if (Date.now() >= sessionExpiresAt) { clearSession(); throw new Error('Срок сессии истёк. Откройте Mini App заново.'); }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(LISTINGS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...extra, action, initData:tgApp.initData}), signal:controller.signal, cache:'no-store'});
+    const res = await fetch(LISTINGS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...extra, action, session_token:sessionToken}), signal:controller.signal, cache:'no-store'});
     const data = await res.json();
-    if (res.status === 401) throw new Error('Срок авторизации истёк. Закройте и заново откройте Mini App.');
+    if (res.status === 401) { clearSession(); throw new Error('Сессия недействительна. Закройте и заново откройте Mini App.'); }
+    if (!sessionToken || Date.now() >= sessionExpiresAt) { clearSession(); throw new Error('Сессия завершена. Откройте Mini App заново.'); }
     if (!res.ok || data.success !== true) throw new Error('Сервер отклонил запрос: ' + res.status);
     return data;
   } finally { clearTimeout(timer); }
@@ -1390,7 +1408,7 @@ function saveAdmin() {
   notify('Локальные настройки сохранены. Серверные тарифы не изменены.');
 }
 
-async function closeAdminForModeration() { try { const data = await api('moderation_queue'); closeModal('adminModal'); showServerList('Очередь модерации', data.listings, false); } catch(e) { notify(e.message); } }
+async function closeAdminForModeration() { if (!state.adminUnlocked) return; try { const data = await api('moderation_queue'); closeModal('adminModal'); showServerList('Очередь модерации', data.listings, false); } catch(e) { notify(e.message); } }
 function lockAdmin() {
   state.adminUnlocked = false;
   closeModal('adminModal');
