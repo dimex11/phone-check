@@ -193,6 +193,23 @@
   [data-theme="dark"] .vote-dislike { background:#40232a; color:#fca5a5; }
   .payment-value { overflow-wrap:anywhere; white-space:pre-wrap; margin:6px 0; }
   .demo-notice { margin-bottom:12px; color:var(--muted); font-size:.8rem; }
+
+  /* V12.1 visual layer */
+  .brand-name {font-size:1.3rem;letter-spacing:.055em;text-transform:uppercase}
+  .brand-slogan {font-size:.84rem;color:var(--text);font-weight:600}
+  .v12-hero {position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 50% 35%,#173f77,#071329 72%);color:#fff;padding:20px 16px 16px;margin:0 0 18px;text-align:center;box-shadow:0 10px 28px #07132930}
+  .v12-earth {display:block;width:min(100%,250px);height:180px;margin:auto;filter:drop-shadow(0 0 18px #38bdf880)}
+  .v12-hero h1 {font-size:1.45rem;letter-spacing:.09em;margin:4px 0 8px}
+  .v12-hero p {font-size:.92rem;color:#dbeafe;margin-bottom:18px}
+  .v12-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .v12-actions button {border:0;border-radius:15px;color:white;font-size:1.05rem;font-weight:750;min-height:58px;padding:10px;cursor:pointer;background:#2563eb}
+  .v12-actions button+button {background:#047857}
+  .v12-actions button:focus-visible {outline:3px solid #fff;outline-offset:2px}
+  .v12-quick {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .v12-quick .btn {min-height:48px;white-space:normal}
+  .v12-section {font-size:1.1rem;margin:12px 0;scroll-margin-top:220px}
+  .card {border-radius:18px}
+  @media(max-width:360px){.v12-actions button{font-size:.9rem}.brand-name{font-size:1.1rem}}
 </style>
 </head>
 <body>
@@ -209,7 +226,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">Fonex <span class="world-badge">WORLD</span></div>
+          <div class="brand-name">Fonex <span>WORLD</span><span id="v12Flag" aria-hidden="true">🌍</span></div>
           <div class="brand-slogan" id="tSlogan">Купить и продать телефон по всему миру</div>
         </div>
       </div>
@@ -233,6 +250,12 @@
 </header>
 
 <div class="container">
+<section class="v12-hero" aria-label="Fonex World">
+<svg class="v12-earth" viewBox="0 0 260 190" aria-hidden="true"><defs><radialGradient id="earth12" cx="35%" cy="30%"><stop stop-color="#60d5ff"/><stop offset=".5" stop-color="#1763bd"/><stop offset="1" stop-color="#08264e"/></radialGradient><clipPath id="earthClip12"><circle cx="130" cy="95" r="82"/></clipPath></defs><circle cx="130" cy="95" r="84" fill="#38bdf8" opacity=".7"/><circle cx="130" cy="95" r="82" fill="url(#earth12)"/><g clip-path="url(#earthClip12)" fill="#56c9bd" opacity=".85"><path d="M48 48 72 29 96 34 111 49 101 63 85 67 82 82 67 91 60 76 48 70Z M89 92 109 100 119 117 108 139 97 160 87 144 90 123 79 106Z M133 49 148 36 169 42 178 33 204 48 220 69 202 81 181 74 170 90 151 78 137 81 127 65Z M137 85 159 88 170 109 155 136 143 143 132 119 125 102Z M183 129 205 120 219 135 209 149 187 145Z"/></g><g fill="none" stroke="#b9eaff" opacity=".32"><ellipse cx="130" cy="95" rx="38" ry="82"/><ellipse cx="130" cy="95" rx="65" ry="82"/><path d="M48 95H212 M60 55Q130 78 200 55 M60 135Q130 112 200 135"/></g></svg>
+<h1>FONEX WORLD</h1><p id="v12Slogan"></p><div class="v12-actions"><button id="v12Buy" onclick="v12GoBuy()">🔍 Купить</button><button id="v12Sell" onclick="openModal('sellModal')">＋ Продать</button></div></section>
+<div class="v12-quick"><button class="btn" id="v12Mine" onclick="showMine()">Мои объявления</button><button class="btn" id="v12Refresh" onclick="refreshCatalog()">↻ Обновить</button></div>
+<h2 class="v12-section" id="v12Catalog" tabindex="-1">Каталог смартфонов</h2>
+
   <div class="search-row">
     <input type="text" id="qSearch" placeholder="🔍 Поиск модели (iPhone, Samsung...)" oninput="renderListings()">
     <button class="btn" onclick="toggleFilters()" id="tFilterBtn">🎛 Фильтры</button>
@@ -275,8 +298,8 @@
   </div>
 
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V11: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
-  <div class="actions-row" style="margin-bottom:12px"><button class="btn" onclick="refreshCatalog()">↻ Обновить</button><button class="btn" onclick="showMine()">Мои объявления</button></div><div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
+  <div class="demo-notice">Облачный тест V12.1: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
 <!-- Окно правил -->
@@ -802,7 +825,7 @@ function initSelectors() {
       sCountry.appendChild(opt2);
     }
   });
-  cSel.value = 'UA';
+  cSel.value = 'ALL';
   sCountry.value = 'UA';
   updateFilterCurrency();
   updateSellCurrency();
@@ -836,6 +859,10 @@ function initSelectors() {
   });
 }
 
+function v12Flag(){document.getElementById('v12Flag').textContent=getSelectedCountry().name.split(' ')[0];}
+function v12GoBuy(){const el=document.getElementById('v12Catalog');el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}
+function v12Translate(code){const labels={ru:['Купить','Продать','Мои объявления','Обновить','Каталог смартфонов'],uk:['Купити','Продати','Мої оголошення','Оновити','Каталог смартфонів'],en:['Buy','Sell','My listings','Refresh','Smartphone catalog'],pl:['Kup','Sprzedaj','Moje ogłoszenia','Odśwież','Katalog smartfonów'],de:['Kaufen','Verkaufen','Meine Anzeigen','Aktualisieren','Smartphone-Katalog']};const a=labels[code]||labels.ru;['v12Buy','v12Sell','v12Mine','v12Refresh','v12Catalog'].forEach((id,i)=>document.getElementById(id).textContent=['🔍 ','＋ ','','↻ ',''][i]+a[i]);document.getElementById('v12Slogan').textContent=LANGS[code].slogan+' 🌍';}
+
 function onHeaderCountryChange() {
   const code = document.getElementById('countrySelect').value;
   const sCountry = document.getElementById('sCountry');
@@ -843,6 +870,7 @@ function onHeaderCountryChange() {
     sCountry.value = code;
     updateSellCurrency();
   }
+  v12Flag();
   refreshCatalog();
 }
 
@@ -864,6 +892,8 @@ function setLang(code) {
   document.getElementById('tFilterBtn').textContent = t.filterBtn;
   document.getElementById('tResetBtn').textContent = t.resetBtn;
   document.getElementById('qSearch').placeholder = t.searchPh;
+  v12Translate(code);
+  v12Flag();
   renderListings();
 }
 
