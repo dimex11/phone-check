@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonex — Купить и продать телефон по всему миру</title>
+<title>Fonex V12.8 — Купить и продать телефон по всему миру</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -293,6 +293,8 @@ header{box-shadow:0 5px 18px #07132924}
 [data-theme="light"] .v12-quick button:nth-child(3) span{background:#fbcbed;color:#a3217d}
 [data-theme="light"] .card,[data-theme="light"] .modal-card{box-shadow:0 7px 20px #286aa333}
 [data-theme="light"] .wordmark b{color:#005bcb}
+/* V12.8 */
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slot-card{display:flex!important;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px dashed var(--border);border-radius:12px;background:var(--input)}.slot-card img{width:100%;height:95px;object-fit:contain}.slot-card input{min-width:0;width:100%;font-size:.7rem;padding:4px}.slot-card:has(img:not([hidden])){border-style:solid;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -355,7 +357,7 @@ header{box-shadow:0 5px 18px #07132924}
         <option value="Кредит выплачен">Кредит выплачен</option>
         <option value="В кредите">В кредите</option>
       </select></div>
-      <div class="f-group"><label for="qSearch">Модель телефона</label><input id="qSearch" type="search" placeholder="Например, iPhone 16 Pro"></div><div class="f-group"><label for="buyCountry">Страна продавца</label><select id="buyCountry" onchange="buyCurrency()"></select></div><div class="f-group"><label>Комплектация</label><div class="rule-item">Фильтр будет доступен после обновления базы данных.</div><div class="buy-access"><label><input type="checkbox" disabled> Коробка</label><label><input type="checkbox" disabled> Кабель</label><label><input type="checkbox" disabled> Блок зарядки</label><label><input type="checkbox" disabled> Документы</label><label><input type="checkbox" disabled> Чек</label></div></div><div class="f-group"><label>Диапазон цены (ориентировочно)</label><div class="f-row"><input type="number" min="0" step="any" id="fMin" placeholder="От"><input type="number" min="0" step="any" id="fMax" placeholder="До"></div></div><button class="btn btn-primary btn-full" type="submit" id="buySubmit">🔍 Найти объявления</button><button class="btn btn-full" type="button" onclick="resetFilters()" id="tResetBtn">Сбросить фильтры</button></form></div></div>
+      <div class="f-group"><label for="qSearch">Модель телефона</label><input id="qSearch" type="search" placeholder="Например, iPhone 16 Pro"></div><div class="f-group"><label for="buyCountry">Страна продавца</label><select id="buyCountry" onchange="buyCurrency()"></select></div><div class="f-group"><label>Комплектация</label><div class="buy-access"><label><input type="checkbox" name="buyAccessories" value="box"> <span data-access="box">Коробка</span></label><label><input type="checkbox" name="buyAccessories" value="cable"> <span data-access="cable">Кабель</span></label><label><input type="checkbox" name="buyAccessories" value="charger"> <span data-access="charger">Блок зарядки</span></label><label><input type="checkbox" name="buyAccessories" value="documents"> <span data-access="documents">Документы</span></label><label><input type="checkbox" name="buyAccessories" value="receipt"> <span data-access="receipt">Чек</span></label></div></div><div class="f-group"><label>Диапазон цены (ориентировочно)</label><div class="f-row"><input type="number" min="0" step="any" id="fMin" placeholder="От"><input type="number" min="0" step="any" id="fMax" placeholder="До"></div></div><button class="btn btn-primary btn-full" type="submit" id="buySubmit">🔍 Найти объявления</button><button class="btn btn-full" type="button" onclick="resetFilters()" id="tResetBtn">Сбросить фильтры</button></form></div></div>
 <!-- Окно правил -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal-card">
@@ -365,7 +367,7 @@ header{box-shadow:0 5px 18px #07132924}
     </div>
     <div class="rule-item" id="tRule1">
       <b>1. Фото и видео фиксация:</b><br>
-      При подаче объявления обязательно загрузить <b>не менее 6 качественных фото</b> с каждой стороны смартфона + <b>1 видео</b> с включением телефона и демонстрацией его работы.
+      При подаче объявления обязательно загрузить <b>7 обязательных фотографий</b>: передняя и задняя стороны, четыре грани и включённый экран. До 3 дополнительных фото. Видео — необязательно.
     </div>
     <div class="rule-item" id="tRule2">
       <b>2. Честное описание и история:</b><br>
@@ -460,13 +462,9 @@ header{box-shadow:0 5px 18px #07132924}
         <input type="tel" id="sPhone" disabled placeholder="+380670000000">
       </div>
     </div>
+<div class="f-group"><label>Комплектация</label><div class="buy-access"><label><input type="checkbox" name="sellAccessories" value="box"> <span data-access="box">Коробка</span></label><label><input type="checkbox" name="sellAccessories" value="cable"> <span data-access="cable">Кабель</span></label><label><input type="checkbox" name="sellAccessories" value="charger"> <span data-access="charger">Блок зарядки</span></label><label><input type="checkbox" name="sellAccessories" value="documents"> <span data-access="documents">Документы</span></label><label><input type="checkbox" name="sellAccessories" value="receipt"> <span data-access="receipt">Чек</span></label></div></div><div class="f-group"><label>Фото смартфона: 7 обязательных, до 10 всего</label><div class="slot-grid"><label class="slot-card"><span>1. Передняя сторона *</span><img hidden alt=""><input type="file" data-slot="front" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>2. Задняя сторона *</span><img hidden alt=""><input type="file" data-slot="back" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>3. Левая грань *</span><img hidden alt=""><input type="file" data-slot="left" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>4. Правая грань *</span><img hidden alt=""><input type="file" data-slot="right" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>5. Верхняя грань *</span><img hidden alt=""><input type="file" data-slot="top" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>6. Нижняя грань *</span><img hidden alt=""><input type="file" data-slot="bottom" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>7. Включённый экран *</span><img hidden alt=""><input type="file" data-slot="screen_on" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>8. Дополнительное фото 1 </span><img hidden alt=""><input type="file" data-slot="extra_1" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>9. Дополнительное фото 2 </span><img hidden alt=""><input type="file" data-slot="extra_2" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label><label class="slot-card"><span>10. Дополнительное фото 3 </span><img hidden alt=""><input type="file" data-slot="extra_3" accept="image/jpeg,image/png,image/webp" onchange="slotChanged(this)"></label></div><small id="photoHint">JPEG, PNG, WebP — до 10 МиБ на фото</small></div>
     <div class="f-group">
-      <label>Фото (до 10, для теста можно 1)</label>
-      <input type="file" id="sPhotos" accept="image/jpeg,image/png,image/webp" multiple onchange="checkMedia()">
-      <small id="photoHint" style="color:#b45309; font-weight:600;">JPEG, PNG, WebP — до 10 МБ на фото</small>
-    </div>
-    <div class="f-group">
-      <label>Видео включения и работы смартфона (необязательно для теста)</label>
+      <label>Видео включения и работы смартфона (необязательно)</label>
       <input type="file" id="sVideo" accept="video/mp4,.mp4" onchange="checkMedia()">
       <small id="videoHint" style="color:#b45309; font-weight:600;">MP4 — до 50 МиБ</small>
     </div>
@@ -919,10 +917,10 @@ function v122Soon(){notify(({ru:'Функция в разработке',uk:'Ф�
 function v122Profile(){if(!serverProfile){notify('Подключитесь через Telegram');return;}document.getElementById('vTitle').textContent=document.getElementById('v122Profile').textContent;const b=document.getElementById('vBody');b.replaceChildren();const d=document.createElement('div');d.className='rule-item';d.textContent=[serverProfile.first_name,serverProfile.last_name,serverProfile.username?'@'+serverProfile.username:''].filter(Boolean).join(' ')||'Telegram';b.append(d);openModal('viewModal');}
 function v12Flag(){document.getElementById('v12Flag').textContent=getSelectedCountry().name.split(' ')[0];}
 let buyApplied = null;
-function v12GoBuy(){const c=document.getElementById('buyCountry');c.replaceChildren(...Array.from(document.getElementById('countrySelect').options,o=>o.cloneNode(true)));c.value=getSelectedCountry().code;for(const id of buyIds)document.getElementById(id).value=buyApplied?.[id]||'';buyCurrency();openModal('buyModal');}
+function v12GoBuy(){const c=document.getElementById('buyCountry');c.replaceChildren(...Array.from(document.getElementById('countrySelect').options,o=>o.cloneNode(true)));c.value=getSelectedCountry().code;for(const id of buyIds)document.getElementById(id).value=buyApplied?.[id]||'';document.querySelectorAll('[name=buyAccessories]').forEach(x=>x.checked=(buyApplied?.accessories||[]).includes(x.value));buyCurrency();openModal('buyModal');}
 const buyIds=['qSearch','fBrand','fMemory','fCondition','fLock','fCredit','fMin','fMax'];
 function buyCurrency(){const c=getCountryByCode(document.getElementById('buyCountry').value);document.getElementById('fMin').placeholder='От (≈ '+c.cur+')';document.getElementById('fMax').placeholder='До (≈ '+c.cur+')';}
-function applyBuy(){const form=document.getElementById('buyForm');if(!form.reportValidity())return;const a=document.getElementById('fMin').value,b=document.getElementById('fMax').value;if(a!==''&&b!==''&&Number(a)>Number(b)){notify('Минимальная цена выше максимальной');return;}buyApplied=Object.fromEntries(buyIds.map(id=>[id,document.getElementById(id).value]));document.getElementById('countrySelect').value=document.getElementById('buyCountry').value;v12Flag();closeModal('buyModal');refreshCatalog();document.getElementById('v12Catalog').scrollIntoView({block:'start'});}
+function applyBuy(){const form=document.getElementById('buyForm');if(!form.reportValidity())return;const a=document.getElementById('fMin').value,b=document.getElementById('fMax').value;if(a!==''&&b!==''&&Number(a)>Number(b)){notify('Минимальная цена выше максимальной');return;}buyApplied=Object.fromEntries(buyIds.map(id=>[id,document.getElementById(id).value]));buyApplied.accessories=selectedAccessories('buyAccessories');document.getElementById('countrySelect').value=document.getElementById('buyCountry').value;v12Flag();closeModal('buyModal');refreshCatalog();document.getElementById('v12Catalog').scrollIntoView({block:'start'});}
 
 function v12Translate(code){const labels={ru:['Купить','Продать','Мои объявления','Обновить','Последние объявления','Найти телефон','Разместить объявление','Избранное','Уведомления','Профиль'],uk:['Купити','Продати','Мої оголошення','Оновити','Останні оголошення','Знайти телефон','Розмістити оголошення','Обране','Сповіщення','Профіль'],en:['Buy','Sell','My listings','Refresh','Latest listings','Find a phone','Post a listing','Favorites','Notifications','Profile'],pl:['Kup','Sprzedaj','Moje ogłoszenia','Odśwież','Najnowsze ogłoszenia','Znajdź telefon','Dodaj ogłoszenie','Ulubione','Powiadomienia','Profil'],de:['Kaufen','Verkaufen','Meine Anzeigen','Aktualisieren','Neueste Anzeigen','Handy finden','Anzeige erstellen','Favoriten','Mitteilungen','Profil']};const a=labels[code]||labels.ru;['v12Buy','v12Sell','v12Mine','v12Refresh','v12Catalog','v122BuySub','v122SellSub','v122Fav','v122Bell','v122Profile'].forEach((id,i)=>document.getElementById(id).textContent=a[i]);document.getElementById('v12Slogan').textContent=LANGS[code].slogan+' 🌍';}
 
@@ -972,7 +970,7 @@ document.addEventListener('click', () => {
 
 function toggleFilters(){v12GoBuy();}
 
-function resetFilters(){for(const id of buyIds)document.getElementById(id).value='';document.getElementById('buyCountry').value='ALL';buyCurrency();}
+function resetFilters(){for(const id of buyIds)document.getElementById(id).value='';document.getElementById('buyCountry').value='ALL';document.querySelectorAll('[name=buyAccessories]').forEach(x=>x.checked=false);buyCurrency();}
 
 function getCountryByCode(code) {
   return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
@@ -1057,6 +1055,7 @@ function renderListings() {
   const filtered = state.items.filter(item => {
     if (cCode !== 'ALL' && item.country !== cCode) return false;
     if (brand && item.brand !== brand) return false;
+    if (!(buyApplied?.accessories||[]).every(x=>(item.accessories||[]).includes(x))) return false;
     if (mem && item.memory !== mem) return false;
     if (cond && item.condition !== cond) return false;
     if (lock && item.lock !== lock) return false;
@@ -1246,19 +1245,13 @@ function sendChat(id, inputEl) {
   renderListings();
 }
 
-function checkMedia() {
-  const pCount = document.getElementById('sPhotos').files.length;
-  const vCount = document.getElementById('sVideo').files.length;
-  const pHint = document.getElementById('photoHint');
-  const vHint = document.getElementById('videoHint');
-
-  pHint.textContent = 'Выбрано: ' + pCount + ' из 10 макс.';
-  pHint.style.color = pCount > 0 && pCount <= 10 ? '#15803d' : '#b45309';
-
-  vHint.textContent = vCount > 0 ? 'Видео прикреплено ✓' : 'Видео не выбрано';
-  vHint.style.color = vCount > 0 ? '#15803d' : '#b45309';
-}
-
+const photoSlotNames={"front": "Передняя сторона", "back": "Задняя сторона", "left": "Левая грань", "right": "Правая грань", "top": "Верхняя грань", "bottom": "Нижняя грань", "screen_on": "Включённый экран", "extra_1": "Дополнительное фото 1", "extra_2": "Дополнительное фото 2", "extra_3": "Дополнительное фото 3"};
+const accessoryNames={"box": "Коробка", "cable": "Кабель", "charger": "Блок зарядки", "documents": "Документы", "receipt": "Чек"};
+function selectedAccessories(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);}
+function slotInputs(){return [...document.querySelectorAll('#sellModal input[data-slot]')];}
+function slotChanged(input){const img=input.parentElement.querySelector('img');if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.removeAttribute('src');img.hidden=true;try{validatePhotos([...input.files]);if(input.files[0]){img.dataset.url=URL.createObjectURL(input.files[0]);img.src=img.dataset.url;img.hidden=false;}}catch(e){input.value='';notify(e.message);}checkMedia();}
+function clearSlots(){for(const x of slotInputs()){x.value='';slotChanged(x);}}
+function checkMedia(){const inputs=slotInputs(), n=inputs.filter(x=>x.files.length).length, required=inputs.slice(0,7).filter(x=>x.files.length).length;document.getElementById('photoHint').textContent='Обязательные: '+required+'/7 · Всего: '+n+'/10';document.getElementById('videoHint').textContent=document.getElementById('sVideo').files.length?'Видео прикреплено ✓':'Видео не выбрано (необязательно)';}
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1327,12 +1320,12 @@ function validatePhotos(files, max=10) {
   if (files.length > max) throw new Error('Слишком много фотографий. Осталось мест: '+max);
   for (const f of files) if (!['image/jpeg','image/png','image/webp'].includes(f.type) || !f.size || f.size > 10*1024*1024) throw new Error('Допустимы JPEG, PNG, WebP до 10 МБ.');
 }
-async function uploadPhotos(id, files, progress) {
+async function uploadPhotos(id, files, progress, slots=[]) {
   let count=0;
   for (const file of files) {
     progress.textContent='Загрузка '+(count+1)+' / '+files.length;
     const encoded=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('Ошибка чтения фото'));r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(file);});
-    await media('upload_photo',{listing_id:id,photo_base64:encoded,mime_type:file.type});
+    await media('upload_photo',{listing_id:id,photo_base64:encoded,mime_type:file.type,...(slots[count]?{slot:slots[count]}:{})});
     count++;
   }
 }
@@ -1341,16 +1334,17 @@ function photoPanel(r, editable=false) {
   const status=document.createElement('div'); status.textContent='Фото: '+(r.photos?.length||0);
   const gallery=document.createElement('div'); gallery.className='gallery';
   const load=document.createElement('button'); load.className='btn'; load.textContent='Показать / обновить фото';
-  load.onclick=async()=>{load.disabled=true;gallery.replaceChildren();try{const d=await media('get_photos',{listing_id:r.id});if(!panel.isConnected)return;status.textContent='Фото: '+d.photos.length;for(const src of d.photos){const img=document.createElement('img');img.alt='Фото объявления';img.referrerPolicy='no-referrer';img.style.maxWidth='100%';img.src=src;gallery.append(img);}}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
+  load.onclick=async()=>{load.disabled=true;gallery.replaceChildren();try{const d=await media('get_photos',{listing_id:r.id});if(!panel.isConnected)return;status.textContent='Фото: '+d.photos.length;for(const src of d.photos){const img=document.createElement('img');img.alt=Object.keys(d.photo_slots||{}).map(k=>d.photo_slots[k]===src?photoSlotNames[k]:null).filter(Boolean)[0]||'Фото объявления';img.title=img.alt;img.referrerPolicy='no-referrer';img.style.maxWidth='100%';img.src=src;gallery.append(img);}}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
   panel.append(status,load,gallery);
-  if(editable && r.status==='pending' && r.is_test===true){const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/jpeg,image/png,image/webp';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить фото';btn.onclick=async()=>{if(!input.files.length)return;btn.disabled=true;input.disabled=true;try{validatePhotos([...input.files],10-(r.photos?.length||0));await uploadPhotos(r.id,[...input.files],status);await showMine();}catch(e){notify(e.message+' Проверьте сохранённые фото перед повтором.');await showMine();}finally{btn.disabled=false;input.disabled=false;}};panel.append(input,btn);}
+  if(editable && r.status==='pending' && r.is_test===true){const select=document.createElement('select');for(const [k,n] of Object.entries(photoSlotNames)){const o=document.createElement('option');o.value=k;o.textContent=n+(r.photo_slots?.[k]?' (заменить)':'');select.append(o);}const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить / заменить фото';btn.onclick=async()=>{if(!input.files.length)return;btn.disabled=true;input.disabled=true;select.disabled=true;try{validatePhotos([...input.files],r.photo_slots?.[select.value]?1:Math.min(1,10-(r.photos?.length||0)));await uploadPhotos(r.id,[...input.files],status,[select.value]);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;select.disabled=false;}};panel.append(select,input,btn);}
+
   return panel;
 }
 
 let catalogRequest = 0;
 function mapListing(r) {
   const c = COUNTRIES.find(c => c.curCode === r.currency);
-  return {id:r.id, brand:r.brand, model:r.model, memory:r.memory, price:Number(r.price), currency:r.currency, priceUSD:Number(r.price)/(c?.rate || 1), country:r.country, condition:r.condition, lock:r.lock_status, credit:r.credit_status, desc:r.description, tg:r.telegram_username, phone:r.phone, photos:[], hasVideo:!!r.video_url, likes:0, dislikes:0, chat:[], status:r.status};
+  return {id:r.id, brand:r.brand, model:r.model, memory:r.memory, price:Number(r.price), currency:r.currency, priceUSD:Number(r.price)/(c?.rate || 1), country:r.country, condition:r.condition, lock:r.lock_status, credit:r.credit_status, desc:r.description, tg:r.telegram_username, phone:r.phone, photos:[], accessories:r.accessories||[], hasVideo:!!r.video_url, likes:0, dislikes:0, chat:[], status:r.status};
 }
 async function refreshCatalog() {
   const seq = ++catalogRequest, status = document.getElementById('catalogStatus');
@@ -1392,7 +1386,9 @@ async function publishListing() {
   const country = val('sCountry');
   const listing = {brand:val('sBrand'), model:val('sModel'), memory:val('sMemory'), price:Number(val('sPrice')), currency:getCountryByCode(country).curCode, country, condition:val('sCondition'), lock_status:val('sLock'), credit_status:val('sCredit'), description:val('sDesc')};
   if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify('Заполните модель, цену и описание.'); return; }
-  const input=document.getElementById('sPhotos'), files=[...input.files], hint=document.getElementById('photoHint');
+  const inputs=slotInputs(), chosen=inputs.filter(x=>x.files.length), files=chosen.map(x=>x.files[0]), hint=document.getElementById('photoHint');
+  if(inputs.slice(0,7).some(x=>!x.files.length)){notify('Добавьте все 7 обязательных фотографий.');return;}
+  listing.accessories=selectedAccessories('sellAccessories');
   const videoInput=document.getElementById("sVideo"), video=videoInput.files[0];
   try { validatePhotos(files); validateVideo(video); } catch(e) { notify(e.message); return; }
   publishing = true;
@@ -1401,13 +1397,13 @@ async function publishListing() {
     const result=await api('create',{listing});
     created=true;
     if (!result.listing?.id) throw new Error('Сервер не вернул ID черновика');
-    if(files.length) await uploadPhotos(result.listing.id,files,hint);
+    if(files.length) await uploadPhotos(result.listing.id,files,hint,chosen.map(x=>x.dataset.slot));
     if(video) await uploadVideo(result.listing.id,video,document.getElementById("videoHint"));
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
-    input.value=''; videoInput.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
-  } catch(e) { if(created){closeModal('sellModal');input.value='';videoInput.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото и видео можно добавить там.'); }
+    clearSlots(); document.querySelectorAll('[name=sellAccessories]').forEach(x=>x.checked=false); videoInput.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
+  } catch(e) { if(created){closeModal('sellModal');clearSlots();videoInput.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото и видео можно добавить там.'); }
   finally { publishing = false; }
 }
 
@@ -1473,7 +1469,7 @@ function closeModal(id) {
 }
 
 function acceptRules() {
-  localStorage.setItem('fonex_rules_seen', '1');
+  localStorage.setItem('fonex_rules_seen_v128', '1');
   closeModal('rulesModal');
 }
 
@@ -1607,7 +1603,7 @@ function renderModerationDetail(r, fromTest = false) {
   const body = document.getElementById('vBody'); body.replaceChildren();
   body.append(moderationButton(fromTest ? '← К тестовому каталогу' : '← К очереди', fromTest ? reloadTestCatalog : reloadModeration));
   const table = document.createElement('table'); table.className = 'spec-table';
-  for (const [label,value] of [['ID',r.id],['Продавец',r.seller_id],['Память',r.memory],['Цена',r.price+' '+r.currency],['Страна',r.country],['Состояние',r.condition],['Блокировка',r.lock_status],['Кредит',r.credit_status],['Telegram',r.telegram_username],['Телефон',r.phone],['Фото',Array.isArray(r.photos)?r.photos.length:0],['Видео',r.video_url?'Есть':'Нет'],['Тип',r.is_test === true ? 'Тестовое' : 'Не тестовое'],['Статус',statusLabel(r.status)],['Создано',localDate(r.created_at)],['Обновлено',localDate(r.updated_at)]]) {
+  for (const [label,value] of [['ID',r.id],['Продавец',r.seller_id],['Память',r.memory],['Цена',r.price+' '+r.currency],['Страна',r.country],['Состояние',r.condition],['Блокировка',r.lock_status],['Кредит',r.credit_status],['Telegram',r.telegram_username],['Телефон',r.phone],['Комплектация',(r.accessories||[]).map(x=>accessoryNames[x]||x).join(', ')||'Не указана'],['Фото',Array.isArray(r.photos)?r.photos.length:0],['Видео',r.video_url?'Есть':'Нет'],['Тип',r.is_test === true ? 'Тестовое' : 'Не тестовое'],['Статус',statusLabel(r.status)],['Создано',localDate(r.created_at)],['Обновлено',localDate(r.updated_at)]]) {
     const tr = table.insertRow(); tr.insertCell().textContent = label; const td = tr.insertCell(); td.textContent = value ?? '—'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
   }
   const desc = document.createElement('div'); desc.className='desc-box'; desc.style.whiteSpace='pre-wrap'; desc.textContent = r.description || 'Нет описания';
@@ -1651,7 +1647,7 @@ setLang(state.lang);
 initTelegram();
 authenticateTelegram();
 
-if (!localStorage.getItem('fonex_rules_seen')) {
+if (!localStorage.getItem('fonex_rules_seen_v128')) {
   openModal('rulesModal');
 }
 </script>
