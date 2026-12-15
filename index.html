@@ -213,6 +213,7 @@
 
 /* V12.2 compact home */
 header{padding:8px 12px}.v122-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.v122-top .btn{border:0;padding:8px;background:transparent;font-size:1.15rem}.v122-top .brand-name{font-size:clamp(.95rem,4.4vw,1.3rem);letter-spacing:.025em;white-space:nowrap}#v122Panel{padding:10px 0}#v122Panel[hidden]{display:none}.container{padding:10px 12px}.v12-hero{padding:0;margin:0 0 12px;border-radius:14px;background:#061327;box-shadow:none}.v12-hero p{font-size:1.12rem;line-height:1.35;font-weight:750;color:#fff;margin:0;padding:12px 8px 4px}.v122-earth{width:100%;height:auto;display:block;aspect-ratio:2.46;object-fit:cover}.v12-actions{gap:7px;padding:0 0 3px}.v12-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;background:linear-gradient(145deg,#087cf2,#07369e);border:1px solid #2279dc;border-radius:15px}.v12-actions button+button{background:linear-gradient(145deg,#079d71,#03563e);border-color:#159b77}.v122-icon{font-size:1.9rem;line-height:1.2}.v12-actions small{font-size:.72rem;font-weight:500;color:#e1efff}.v12-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.v12-quick .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;padding:6px 2px;border-radius:13px}.v12-quick span{font-size:1.8rem;color:#38bdf8;line-height:1}.v12-quick button:nth-child(2) span{color:#eab308}.v12-quick button:nth-child(3) span{color:#e9a8d7}.v12-quick small{font-size:.68rem;line-height:1.15;overflow-wrap:anywhere}.v122-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.v122-heading .btn{font-size:.75rem;padding:6px}.v12-section{scroll-margin-top:65px;margin:8px 0}.v122-top .brand-name span{font-size:1.1rem}
+#buyForm .btn{margin-top:8px} .buy-access{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted)} .buy-access label{display:flex;align-items:center;gap:6px}.buy-access input{width:auto}#tFilterBtn[hidden],#buyResults[hidden]{display:none}#buyResults{padding:8px 0;color:var(--muted)}.v122-earth{mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 90%,transparent)}
 </style>
 </head>
 <body>
@@ -241,52 +242,41 @@ header{padding:8px 12px}.v122-top{display:flex;align-items:center;justify-conten
 <section class="v12-hero" aria-label="Fonex World"><p id="v12Slogan"></p><img class="v122-earth" alt="" src="data:image/jpeg;base64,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"><div class="v12-actions"><button onclick="v12GoBuy()"><span class="v122-icon">🛒</span><strong id="v12Buy"></strong><small id="v122BuySub"></small></button><button onclick="openModal('sellModal')"><span class="v122-icon">⊕</span><strong id="v12Sell"></strong><small id="v122SellSub"></small></button></div></section>
 <div class="v12-quick"><button class="btn" onclick="showMine()"><span>☷</span><small id="v12Mine"></small></button><button class="btn" onclick="v122Soon()"><span>☆</span><small id="v122Fav"></small></button><button class="btn" onclick="v122Soon()"><span>♧</span><small id="v122Bell"></small></button><button class="btn" onclick="v122Profile()"><span>♙</span><small id="v122Profile"></small></button></div>
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
-  <div class="search-row">
-    <input type="text" id="qSearch" placeholder="🔍 Поиск модели (iPhone, Samsung...)" oninput="renderListings()">
-    <button class="btn" onclick="toggleFilters()" id="tFilterBtn">🎛 Фильтры</button>
-  </div>
+<button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
+  <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
+  <div class="demo-notice">Облачный тест V12.3: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
+</div>
 
-  <div class="filters-box" id="filtersBox">
-    <div class="filters-grid">
-      <select id="fBrand" onchange="renderListings()"></select>
-      <select id="fMemory" onchange="renderListings()">
+<div class="modal-bg" id="buyModal"><div class="modal-card"><div class="modal-head"><h3>🔍 <span id="buyTitle">Купить смартфон</span></h3><button class="x-btn" onclick="closeModal('buyModal')">×</button></div><form id="buyForm" onsubmit="event.preventDefault();applyBuy()"><div class="f-group"><label for="fBrand">Марка телефона</label><select id="fBrand"></select></div>
+      <div class="f-group"><label for="fMemory">Объём памяти</label><select id="fMemory">
         <option value="">Любая память</option>
         <option value="64 GB">64 GB</option>
         <option value="128 GB">128 GB</option>
         <option value="256 GB">256 GB</option>
         <option value="512 GB">512 GB</option>
         <option value="1 TB">1 TB</option>
-      </select>
-      <select id="fCondition" onchange="renderListings()">
+      </select></div>
+      <div class="f-group"><label for="fCondition">Состояние</label><select id="fCondition">
         <option value="">Любое состояние</option>
         <option value="Новый / Идеал">Новый / Идеал</option>
         <option value="Хорошее (б/у)">Хорошее (б/у)</option>
         <option value="Есть следы использования">Есть следы использования</option>
         <option value="Смартфон на запчасти">Смартфон на запчасти</option>
-      </select>
-      <select id="fLock" onchange="renderListings()">
+      </select></div>
+      <div class="f-group"><label for="fLock">Блокировка</label><select id="fLock">
         <option value="">Любая блокировка</option>
         <option value="Neverlock">Neverlock (все SIM)</option>
         <option value="Carrier Locked">Под оператора</option>
         <option value="MDM / Bypass">MDM / Обход</option>
-      </select>
-      <select id="fCredit" onchange="renderListings()">
+      </select></div>
+      <div class="f-group"><label for="fCredit">Кредит / Рассрочка</label><select id="fCredit">
         <option value="">Кредит: любой</option>
         <option value="Не в кредите">Не в кредите</option>
         <option value="Кредит выплачен">Кредит выплачен</option>
         <option value="В кредите">В кредите</option>
-      </select>
-      <input type="number" id="fMin" placeholder="Цена от (₴)" oninput="renderListings()">
-      <input type="number" id="fMax" placeholder="Цена до (₴)" oninput="renderListings()">
-      <button class="btn" onclick="resetFilters()" id="tResetBtn">✖ Сбросить</button>
-    </div>
-  </div>
-
-  <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V12.2: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
-  <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
-</div>
-
+      </select></div>
+      <div class="f-group"><label for="qSearch">Модель телефона</label><input id="qSearch" type="search" placeholder="Например, iPhone 16 Pro"></div><div class="f-group"><label for="buyCountry">Страна продавца</label><select id="buyCountry" onchange="buyCurrency()"></select></div><div class="f-group"><label>Комплектация</label><div class="rule-item">Фильтр будет доступен после обновления базы данных.</div><div class="buy-access"><label><input type="checkbox" disabled> Коробка</label><label><input type="checkbox" disabled> Кабель</label><label><input type="checkbox" disabled> Блок зарядки</label><label><input type="checkbox" disabled> Документы</label><label><input type="checkbox" disabled> Чек</label></div></div><div class="f-group"><label>Диапазон цены (ориентировочно)</label><div class="f-row"><input type="number" min="0" step="any" id="fMin" placeholder="От"><input type="number" min="0" step="any" id="fMax" placeholder="До"></div></div><button class="btn btn-primary btn-full" type="submit" id="buySubmit">🔍 Найти объявления</button><button class="btn btn-full" type="button" onclick="resetFilters()" id="tResetBtn">Сбросить фильтры</button></form></div></div>
 <!-- Окно правил -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal-card">
@@ -819,7 +809,7 @@ function initSelectors() {
   const sBrand = document.getElementById('sBrand');
   const allOpt = document.createElement('option');
   allOpt.value = '';
-  allOpt.textContent = 'Все бренды (' + BRANDS.length + ')';
+  allOpt.textContent = 'Все марки';
   fBrand.appendChild(allOpt);
 
   BRANDS.forEach(b => {
@@ -849,10 +839,16 @@ function v122MenuToggle(){const p=document.getElementById('v122Panel');p.hidden=
 function v122Soon(){notify(({ru:'Функция в разработке',uk:'Функція в розробці',en:'Coming soon',pl:'W przygotowaniu',de:'In Entwicklung'})[state.lang]||'Coming soon');}
 function v122Profile(){if(!serverProfile){notify('Подключитесь через Telegram');return;}document.getElementById('vTitle').textContent=document.getElementById('v122Profile').textContent;const b=document.getElementById('vBody');b.replaceChildren();const d=document.createElement('div');d.className='rule-item';d.textContent=[serverProfile.first_name,serverProfile.last_name,serverProfile.username?'@'+serverProfile.username:''].filter(Boolean).join(' ')||'Telegram';b.append(d);openModal('viewModal');}
 function v12Flag(){document.getElementById('v12Flag').textContent=getSelectedCountry().name.split(' ')[0];}
-function v12GoBuy(){const el=document.getElementById('v12Catalog');el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}
+let buyApplied = null;
+function v12GoBuy(){const c=document.getElementById('buyCountry');c.replaceChildren(...Array.from(document.getElementById('countrySelect').options,o=>o.cloneNode(true)));c.value=getSelectedCountry().code;for(const id of buyIds)document.getElementById(id).value=buyApplied?.[id]||'';buyCurrency();openModal('buyModal');}
+const buyIds=['qSearch','fBrand','fMemory','fCondition','fLock','fCredit','fMin','fMax'];
+function buyCurrency(){const c=getCountryByCode(document.getElementById('buyCountry').value);document.getElementById('fMin').placeholder='От (≈ '+c.cur+')';document.getElementById('fMax').placeholder='До (≈ '+c.cur+')';}
+function applyBuy(){const form=document.getElementById('buyForm');if(!form.reportValidity())return;const a=document.getElementById('fMin').value,b=document.getElementById('fMax').value;if(a!==''&&b!==''&&Number(a)>Number(b)){notify('Минимальная цена выше максимальной');return;}buyApplied=Object.fromEntries(buyIds.map(id=>[id,document.getElementById(id).value]));document.getElementById('countrySelect').value=document.getElementById('buyCountry').value;v12Flag();closeModal('buyModal');refreshCatalog();document.getElementById('v12Catalog').scrollIntoView({block:'start'});}
+
 function v12Translate(code){const labels={ru:['Купить','Продать','Мои объявления','Обновить','Последние объявления','Найти телефон','Разместить объявление','Избранное','Уведомления','Профиль'],uk:['Купити','Продати','Мої оголошення','Оновити','Останні оголошення','Знайти телефон','Розмістити оголошення','Обране','Сповіщення','Профіль'],en:['Buy','Sell','My listings','Refresh','Latest listings','Find a phone','Post a listing','Favorites','Notifications','Profile'],pl:['Kup','Sprzedaj','Moje ogłoszenia','Odśwież','Najnowsze ogłoszenia','Znajdź telefon','Dodaj ogłoszenie','Ulubione','Powiadomienia','Profil'],de:['Kaufen','Verkaufen','Meine Anzeigen','Aktualisieren','Neueste Anzeigen','Handy finden','Anzeige erstellen','Favoriten','Mitteilungen','Profil']};const a=labels[code]||labels.ru;['v12Buy','v12Sell','v12Mine','v12Refresh','v12Catalog','v122BuySub','v122SellSub','v122Fav','v122Bell','v122Profile'].forEach((id,i)=>document.getElementById(id).textContent=a[i]);document.getElementById('v12Slogan').textContent=LANGS[code].slogan+' 🌍';}
 
 function onHeaderCountryChange() {
+  buyApplied=null;
   const code = document.getElementById('countrySelect').value;
   const sCountry = document.getElementById('sCountry');
   if (sCountry && code !== 'ALL') {
@@ -895,21 +891,9 @@ document.addEventListener('click', () => {
   document.getElementById('langMenu').classList.remove('open');
 });
 
-function toggleFilters() {
-  document.getElementById('filtersBox').classList.toggle('open');
-}
+function toggleFilters(){v12GoBuy();}
 
-function resetFilters() {
-  document.getElementById('qSearch').value = '';
-  document.getElementById('fBrand').value = '';
-  document.getElementById('fMemory').value = '';
-  document.getElementById('fCondition').value = '';
-  document.getElementById('fLock').value = '';
-  document.getElementById('fCredit').value = '';
-  document.getElementById('fMin').value = '';
-  document.getElementById('fMax').value = '';
-  renderListings();
-}
+function resetFilters(){for(const id of buyIds)document.getElementById(id).value='';document.getElementById('buyCountry').value='ALL';buyCurrency();}
 
 function getCountryByCode(code) {
   return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
@@ -920,6 +904,7 @@ function getSelectedCountry() {
 }
 
 function updateFilterCurrency() {
+  if(document.getElementById('buyModal').classList.contains('open'))return;
   const country = getSelectedCountry();
   document.getElementById('fMin').placeholder = `Цена от (≈ ${country.cur})`;
   document.getElementById('fMax').placeholder = `Цена до (≈ ${country.cur})`;
@@ -978,14 +963,14 @@ function renderListings() {
   grid.innerHTML = '';
   const t = LANGS[state.lang];
 
-  const q = document.getElementById('qSearch').value.trim().toLowerCase();
-  const brand = document.getElementById('fBrand').value;
-  const mem = document.getElementById('fMemory').value;
-  const cond = document.getElementById('fCondition').value;
-  const lock = document.getElementById('fLock').value;
-  const cred = document.getElementById('fCredit').value;
-  const rawMin = parseFloat(document.getElementById('fMin').value);
-  const rawMax = parseFloat(document.getElementById('fMax').value);
+  const q = (buyApplied?.qSearch || '').trim().toLowerCase();
+  const brand = (buyApplied?.fBrand || '');
+  const mem = (buyApplied?.fMemory || '');
+  const cond = (buyApplied?.fCondition || '');
+  const lock = (buyApplied?.fLock || '');
+  const cred = (buyApplied?.fCredit || '');
+  const rawMin = parseFloat((buyApplied?.fMin || ''));
+  const rawMax = parseFloat((buyApplied?.fMax || ''));
   const minP = !isNaN(rawMin) ? rawMin / country.rate : NaN;
   const maxP = !isNaN(rawMax) ? rawMax / country.rate : NaN;
   const cCode = document.getElementById('countrySelect').value;
@@ -1003,6 +988,7 @@ function renderListings() {
     return true;
   });
 
+  const result=document.getElementById('buyResults');result.hidden=!buyApplied;document.getElementById('tFilterBtn').hidden=!buyApplied;result.textContent='Найдено в загруженном каталоге: '+filtered.length;
   if (filtered.length === 0) {
     const empty = document.createElement('div');
     empty.style.cssText = 'background:var(--card); padding:24px; border-radius:14px; text-align:center; grid-column:1/-1; border:1px solid var(--border);';
