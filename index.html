@@ -247,19 +247,36 @@ header{box-shadow:0 5px 18px #07132924}
 .v12-actions button:active,.v12-quick .btn:active{transform:translateY(1px);box-shadow:inset 0 2px 5px #0003}
 @media(prefers-reduced-motion:no-preference){.v12-actions button,.v12-quick .btn{transition:transform .12s,box-shadow .12s}}
 
+
+/* V12.5 header and daylight palette */
+:root[data-theme="light"]{--bg:#aebfd4;--card:#e2eaf4;--input:#d5e0ed;--border:#91a6bf;--text:#14243b;--muted:#344a65}
+[data-theme="light"] body{background:linear-gradient(155deg,#c1cfe0,#9bafc8);background-attachment:fixed}
+[data-theme="light"] header{background:linear-gradient(145deg,#c4d2e3,#a9bdd4)}
+[data-theme="light"] .v12-quick .btn{background:linear-gradient(150deg,#e9f0f8,#c5d4e6);border-color:#91a6bf;box-shadow:0 5px 12px #29476535,inset 0 1px 0 #ffffff90}
+.v122-top{gap:2px;display:grid;grid-template-columns:32px 32px minmax(0,1fr) 32px 32px;align-items:center}
+.v122-top .btn{min-width:0;min-height:40px;width:32px;padding:5px;box-shadow:none}
+.v122-top .btn svg{width:22px;height:22px;display:block;margin:auto}
+.v122-top .brand-name{justify-content:center;gap:4px;min-width:0;white-space:nowrap;font-size:clamp(.72rem,3.6vw,1.2rem);letter-spacing:.055em}
+.v122-top .brand-name .wordmark{font-size:inherit;font-family:system-ui,sans-serif;font-weight:850;letter-spacing:.045em}
+.wordmark b{color:#60a5fa;font-weight:650}
+[data-theme="light"] .wordmark b{color:#174d92}
+.v122-top .brand-name #v12Flag{font-size:1rem}
+.v122-top .lang-menu{right:0;min-width:165px}
+@media(max-width:340px){.v122-top{grid-template-columns:28px 28px minmax(0,1fr) 28px 28px}.v122-top .btn{width:28px}.v122-top .brand-name{letter-spacing:0;gap:2px}.v122-top .brand-name .wordmark{letter-spacing:0}}
+
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-inner">
-<div class="v122-top"><button class="btn" id="v122Menu" aria-label="Меню" aria-expanded="false" onclick="v122MenuToggle()">☰</button><div class="brand-name">FONEX WORLD <span id="v12Flag">🌍</span></div><button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Переключить тему">🌙</button></div><div id="v122Panel" hidden><span id="tSlogan" hidden></span>    <div class="actions-row">
-      <button class="btn" onclick="openModal('rulesModal')" id="tRulesBtn">📜 Правила</button>
-      <button class="btn btn-primary" onclick="openModal('sellModal')" id="tSellBtn">+ Продать</button>
-      <div class="lang-dropdown">
-        <button class="btn" onclick="toggleLangMenu(event)" id="tLangBtn">🌐 Языки ▾</button>
+<div class="v122-top"><button class="btn" id="v122Menu" aria-label="Меню" aria-expanded="false" onclick="v122MenuToggle()">☰</button><button class="btn" onclick="openModal('rulesModal')" id="tRulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14M8 7h8M8 11h8"/></svg></button><div class="brand-name"><span class="wordmark">FONEX <b>WORLD</b></span><span id="v12Flag">🌍</span></div><div class="lang-dropdown">
+        <button class="btn" onclick="toggleLangMenu(event)" id="tLangBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></button>
         <div class="lang-menu" id="langMenu"></div>
-      </div>
+      </div><button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Переключить тему">🌙</button></div><div id="v122Panel" hidden><span id="tSlogan" hidden></span>    <div class="actions-row">
+      
+      <button class="btn btn-primary" onclick="openModal('sellModal')" id="tSellBtn">+ Продать</button>
+      
       
       <button class="btn" id="adminEntry" hidden style="display:none" onclick="openAdmin()" title="Настройки">🔒⚙️</button>
     </div>
@@ -277,7 +294,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V12.4: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V12.5: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -904,9 +921,9 @@ function setLang(code) {
 
   const t = LANGS[code];
   document.getElementById('tSlogan').textContent = t.slogan;
-  document.getElementById('tRulesBtn').textContent = t.rulesBtn;
+  document.getElementById('tRulesBtn').setAttribute('aria-label',t.rulesBtn); document.getElementById('tRulesBtn').title=t.rulesBtn;
   document.getElementById('tSellBtn').textContent = t.sellBtn;
-  document.getElementById('tLangBtn').textContent = t.langBtn;
+  document.getElementById('tLangBtn').setAttribute('aria-label',t.langBtn); document.getElementById('tLangBtn').title=t.langBtn;
   document.getElementById('tFilterBtn').textContent = t.filterBtn;
   document.getElementById('tResetBtn').textContent = t.resetBtn;
   document.getElementById('qSearch').placeholder = t.searchPh;
