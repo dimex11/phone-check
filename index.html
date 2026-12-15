@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonex V12.8 — Купить и продать телефон по всему миру</title>
+<title>Fonex V12.9 — Купить и продать телефон по всему миру</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -325,7 +325,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V12.7: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V12.9: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -1312,7 +1312,7 @@ function videoPanel(r,editable=false) {
  const load=document.createElement('button');load.className='btn';load.textContent='Показать / обновить видео';
  load.onclick=async()=>{load.disabled=true;try{const d=await media('get_video',{listing_id:r.id});if(!panel.isConnected)return;if(!d.video){status.textContent='Видео отсутствует';return;}player.src=d.video;player.style.display='block';status.textContent='Ссылка действует 5 минут';}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
  player.onerror=()=>{status.textContent='Не удалось воспроизвести. Обновите ссылку или проверьте кодек MP4.';};panel.append(status,load,player);
- if(editable && r.status==='pending' && r.is_test===true && !r.video_url){const input=document.createElement('input');input.type='file';input.accept='video/mp4,.mp4';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить видео';btn.onclick=async()=>{const f=input.files[0];if(!f)return;btn.disabled=true;input.disabled=true;try{await uploadVideo(r.id,f,status);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;}};panel.append(input,btn);}
+ if(editable && r.status==='pending' && !r.submitted && r.is_test===true && !r.video_url){const input=document.createElement('input');input.type='file';input.accept='video/mp4,.mp4';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить видео';btn.onclick=async()=>{const f=input.files[0];if(!f)return;btn.disabled=true;input.disabled=true;try{await uploadVideo(r.id,f,status);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;}};panel.append(input,btn);}
  return panel;
 }
 
@@ -1320,14 +1320,26 @@ function validatePhotos(files, max=10) {
   if (files.length > max) throw new Error('Слишком много фотографий. Осталось мест: '+max);
   for (const f of files) if (!['image/jpeg','image/png','image/webp'].includes(f.type) || !f.size || f.size > 10*1024*1024) throw new Error('Допустимы JPEG, PNG, WebP до 10 МБ.');
 }
-async function uploadPhotos(id, files, progress, slots=[]) {
-  let count=0;
-  for (const file of files) {
-    progress.textContent='Загрузка '+(count+1)+' / '+files.length;
-    const encoded=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('Ошибка чтения фото'));r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(file);});
-    await media('upload_photo',{listing_id:id,photo_base64:encoded,mime_type:file.type,...(slots[count]?{slot:slots[count]}:{})});
-    count++;
-  }
+async function compressPhoto(file) {
+ const url=URL.createObjectURL(file); const img=new Image();
+ try { img.src=url; await img.decode(); const scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
+ const canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85));canvas.width=canvas.height=1;
+ if(!blob)throw new Error('Не удалось сжать фото');return blob;
+ } finally {URL.revokeObjectURL(url);}
+}
+async function uploadPhotos(id,files,progress,slots=[]) {
+ for(let i=0;i<files.length;i++) {
+  progress.textContent='Загрузка '+(i+1)+' / '+files.length;
+  const blob=await compressPhoto(files[i]); const slot=slots[i];
+  const d=await media('prepare_photo',{listing_id:id,slot,size:blob.size,mime_type:blob.type});
+  const u=new URL(d.upload_url);if(u.origin!==new URL(MEDIA_URL).origin)throw new Error('Некорректный адрес загрузки');
+  const form=new FormData();form.append('cacheControl','3600');form.append('',blob,'photo.jpg');
+  const res=await fetch(u.href,{method:'PUT',headers:{'x-upsert':'false'},body:form,signal:AbortSignal.timeout(120000)});
+  if(!res.ok)throw new Error('Ошибка загрузки фото: '+res.status);
+  await media('finish_photo',{listing_id:id,slot,path:d.path});
+ }
 }
 function photoPanel(r, editable=false) {
   const panel=document.createElement('div'); panel.className='rule-item';
@@ -1336,7 +1348,7 @@ function photoPanel(r, editable=false) {
   const load=document.createElement('button'); load.className='btn'; load.textContent='Показать / обновить фото';
   load.onclick=async()=>{load.disabled=true;gallery.replaceChildren();try{const d=await media('get_photos',{listing_id:r.id});if(!panel.isConnected)return;status.textContent='Фото: '+d.photos.length;for(const src of d.photos){const img=document.createElement('img');img.alt=Object.keys(d.photo_slots||{}).map(k=>d.photo_slots[k]===src?photoSlotNames[k]:null).filter(Boolean)[0]||'Фото объявления';img.title=img.alt;img.referrerPolicy='no-referrer';img.style.maxWidth='100%';img.src=src;gallery.append(img);}}catch(e){status.textContent=e.message;}finally{load.disabled=false;}};
   panel.append(status,load,gallery);
-  if(editable && r.status==='pending' && r.is_test===true){const select=document.createElement('select');for(const [k,n] of Object.entries(photoSlotNames)){const o=document.createElement('option');o.value=k;o.textContent=n+(r.photo_slots?.[k]?' (заменить)':'');select.append(o);}const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить / заменить фото';btn.onclick=async()=>{if(!input.files.length)return;btn.disabled=true;input.disabled=true;select.disabled=true;try{validatePhotos([...input.files],r.photo_slots?.[select.value]?1:Math.min(1,10-(r.photos?.length||0)));await uploadPhotos(r.id,[...input.files],status,[select.value]);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;select.disabled=false;}};panel.append(select,input,btn);}
+  if(editable && r.status==='pending' && !r.submitted && r.is_test===true){const select=document.createElement('select');for(const [k,n] of Object.entries(photoSlotNames)){const o=document.createElement('option');o.value=k;o.textContent=n+(r.photo_slots?.[k]?' (заменить)':'');select.append(o);}const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';const btn=document.createElement('button');btn.className='btn';btn.textContent='Добавить / заменить фото';btn.onclick=async()=>{if(!input.files.length)return;btn.disabled=true;input.disabled=true;select.disabled=true;try{validatePhotos([...input.files],r.photo_slots?.[select.value]?1:Math.min(1,10-(r.photos?.length||0)));await uploadPhotos(r.id,[...input.files],status,[select.value]);await showMine();}catch(e){notify(e.message);await showMine();}finally{btn.disabled=false;input.disabled=false;select.disabled=false;}};panel.append(select,input,btn);}
 
   return panel;
 }
@@ -1368,18 +1380,22 @@ function showServerList(title, rows, own) {
   if (!rows.length) body.textContent = 'Объявлений пока нет.';
   for (const r of rows) {
     const box = document.createElement('div'); box.className = 'rule-item';
-    box.textContent = r.brand + ' ' + r.model + ' — ' + r.price + ' ' + r.currency + ' · ' + statusLabel(r.status);
+    box.textContent = r.brand + ' ' + r.model + ' — ' + r.price + ' ' + r.currency + ' · ' + (r.status==='pending'&&!r.submitted?'Черновик':statusLabel(r.status));
     if (own && r.status !== 'archived') {
       const btn = document.createElement('button'); btn.className='btn'; btn.textContent='Архивировать';
       btn.onclick = () => askConfirm('Архивировать объявление?', async () => { btn.disabled=true; try { await api('archive',{id:r.id}); await refreshCatalog(); await showMine(); } catch(e) { notify(e.message); } finally { btn.disabled=false; } });
       box.appendChild(btn);
     }
-    if (own) box.append(photoPanel(r,true),videoPanel(r,true));
+    if (own) {
+ box.append(photoPanel(r,true),videoPanel(r,true));
+ if(r.status==='pending'&&!r.submitted){const submit=document.createElement('button');submit.className='btn';submit.textContent='Отправить на модерацию';submit.onclick=async()=>{submit.disabled=true;try{await api('submit',{id:r.id});await showMine();}catch(e){notify(e.message);}finally{submit.disabled=false;}};box.append(submit);}
+ }
     body.appendChild(box);
   }
   openModal('viewModal');
 }
 let publishing = false;
+let draftRequest=null;
 async function publishListing() {
   if (publishing) return;
   const val = id => document.getElementById(id).value.trim();
@@ -1394,16 +1410,22 @@ async function publishListing() {
   publishing = true;
   let created=false;
   try {
-    const result=await api('create',{listing});
+    if(!draftRequest)draftRequest=crypto.randomUUID();
+    const result=await api('create',{listing,request_id:draftRequest});
     created=true;
     if (!result.listing?.id) throw new Error('Сервер не вернул ID черновика');
-    if(files.length) await uploadPhotos(result.listing.id,files,hint,chosen.map(x=>x.dataset.slot));
-    if(video) await uploadVideo(result.listing.id,video,document.getElementById("videoHint"));
+    if(!result.listing.submitted){
+    const missing=chosen.filter(x=>!result.listing.photo_slots?.[x.dataset.slot]);
+    if(missing.length) await uploadPhotos(result.listing.id,missing.map(x=>x.files[0]),hint,missing.map(x=>x.dataset.slot));
+    if(video&&!result.listing.video_url) await uploadVideo(result.listing.id,video,document.getElementById("videoHint"));
+    await api('submit',{id:result.listing.id});
+    }
+    draftRequest=null;
     closeModal('sellModal');
     document.getElementById('sModel').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sDesc').value = '';
     await refreshCatalog();
     clearSlots(); document.querySelectorAll('[name=sellAccessories]').forEach(x=>x.checked=false); videoInput.value=''; checkMedia(); notify('Тестовый черновик сохранён. Фото загружено: '+files.length+'. Статус: на модерации.');
-  } catch(e) { if(created){closeModal('sellModal');clearSlots();videoInput.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото и видео можно добавить там.'); }
+  } catch(e) { if(created){draftRequest=null;closeModal('sellModal');clearSlots();videoInput.value='';checkMedia();} notify(e.message + ' Перед повтором проверьте «Мои объявления». Недостающие фото и видео можно добавить там.'); }
   finally { publishing = false; }
 }
 
