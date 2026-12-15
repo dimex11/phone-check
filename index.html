@@ -279,6 +279,20 @@ header{box-shadow:0 5px 18px #07132924}
 [data-theme="light"] .wordmark b{color:#075aab;text-shadow:none}
 .v122-top .brand-name #v12Flag{position:absolute;right:1px;bottom:-5px;font-size:10px;line-height:1}
 @media(max-width:360px){.v122-top{grid-template-columns:28px 28px minmax(0,1fr) 28px 28px}.v122-top .btn{width:28px}.v122-top .brand-name .wordmark{font-size:clamp(11px,4.5vw,17px)}}
+
+/* V12.7 Sky Blue — light theme only */
+:root[data-theme="light"]{--bg:#a7d0f3;--card:#e8f4ff;--input:#d9ebfc;--border:#8bb9e2;--text:#102846;--muted:#345575}
+[data-theme="light"] body{background:radial-gradient(ellipse at 48% 12%,#d4eaff 0%,transparent 48%),linear-gradient(155deg,#9ccbf3,#b8dcfa 48%,#91c3ed);background-attachment:fixed}
+[data-theme="light"] header{background:linear-gradient(110deg,#8ec5f1,#d3eaff 50%,#9acaf3);box-shadow:0 5px 18px #245e9630}
+[data-theme="light"] .v12-hero{border-color:#269aff;box-shadow:0 8px 22px #125a9c55,0 0 8px #36aaff55}
+[data-theme="light"] .v12-actions button{background:linear-gradient(145deg,#13b5ff,#0867e8 50%,#063ca9);border-color:#6cd7ff;box-shadow:inset 0 1px 2px #ffffff80,0 5px 12px #001c5d66}
+[data-theme="light"] .v12-actions button+button{background:linear-gradient(145deg,#1cdb9b,#00a66b 52%,#006044);border-color:#72f3c3}
+[data-theme="light"] .v12-quick .btn{background:linear-gradient(145deg,#f4faff,#d3e8fc);border-color:#f5fbff;box-shadow:0 7px 13px #286aa34d,inset 0 1px 1px white}
+[data-theme="light"] .v12-quick .btn span{background:#b9eafa;color:#006dbb}
+[data-theme="light"] .v12-quick button:nth-child(2) span{background:#ffe9a8;color:#986000}
+[data-theme="light"] .v12-quick button:nth-child(3) span{background:#fbcbed;color:#a3217d}
+[data-theme="light"] .card,[data-theme="light"] .modal-card{box-shadow:0 7px 20px #286aa333}
+[data-theme="light"] .wordmark b{color:#005bcb}
 </style>
 </head>
 <body>
@@ -309,7 +323,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V12.6: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V12.7: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
