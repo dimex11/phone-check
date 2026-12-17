@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonex V13.1 — Купить и продать телефон по всему миру</title>
+<title>Fonex V13.2 — Купить и продать телефон по всему миру</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -295,6 +295,8 @@ header{box-shadow:0 5px 18px #07132924}
 [data-theme="light"] .wordmark b{color:#005bcb}
 /* V12.8 */
 .slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slot-card{display:flex!important;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px dashed var(--border);border-radius:12px;background:var(--input)}.slot-card img{width:100%;height:95px;object-fit:contain}.slot-card input{min-width:0;width:100%;font-size:.7rem;padding:4px}.slot-card:has(img:not([hidden])){border-style:solid;border-color:var(--accent)}
+
+.country-picker{position:relative;width:100%;min-width:0}.country-trigger{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}.country-panel{position:relative;padding:6px;border:1px solid #60738b;border-radius:10px;margin-top:5px}.country-panel[hidden]{display:none!important}.country-results{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:4px}.country-result{text-align:left;white-space:normal;width:100%;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -325,7 +327,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V13.1: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V13.2: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -606,7 +608,7 @@ function syncTelegramButtons() {
     }
     if (tgApp.MainButton) {
       const labels = {sellModal:'Создать тестовый черновик', rulesModal:'Понятно', adminModal:'Сохранить настройки', pinModal:'Войти'};
-      if (labels[id]) { tgApp.MainButton.setText(labels[id]); tgApp.MainButton.show(); }
+      if (labels[id]) { tgApp.MainButton.setText(tr(labels[id])); tgApp.MainButton.show(); }
       else tgApp.MainButton.hide();
     }
   } catch (e) {}
@@ -635,7 +637,7 @@ const LEGACY_RATES = {"USD": 1.0, "UAH": 41.5, "PLN": 4.05, "EUR": 0.94, "GBP": 
 const WORLD_NAMES={ru:"Весь мир",uk:"Весь світ",en:"Worldwide",pl:"Cały świat",de:"Weltweit"};
 const COUNTRIES=[{code:"ALL",curCode:"USD",cur:"$",rate:1},...COUNTRY_DATA.map(([code,curCode])=>({code,curCode,cur:curCode,rate:LEGACY_RATES[curCode]??null}))];
 function countryName(c,lang=state.lang){if(c.code==="ALL")return "🌍 "+WORLD_NAMES[lang]; const flag=String.fromCodePoint(...[...c.code].map(x=>127397+x.charCodeAt(0)));return flag+" "+new Intl.DisplayNames([lang],{type:"region"}).of(c.code)+" ("+c.curCode+")";}
-function fillCountries(){for(const id of ["countrySelect","sCountry","buyCountry"]){const el=document.getElementById(id),prev=el.value;const search=document.getElementById(id+"Search");const q=(search?.value||"").toLocaleLowerCase();const list=COUNTRIES.filter(c=>id!=="sCountry"||c.code!=="ALL");list.sort((a,b)=>a.code==="ALL"?-1:b.code==="ALL"?1:countryName(a).slice(5).localeCompare(countryName(b).slice(5),state.lang));el.replaceChildren(...list.filter(c=>c.code===prev||!q||countryName(c).toLocaleLowerCase().includes(q)||c.code.toLowerCase()===q).map(c=>new Option(countryName(c),c.code)));if([...el.options].some(o=>o.value===prev))el.value=prev;else if(id==="sCountry")el.value="UA";else el.value="ALL";}}
+function fillCountries(){for(const id of ["countrySelect","sCountry","buyCountry"]){const el=document.getElementById(id),prev=el.value;const search=document.getElementById(id+"Search");const q="";const list=COUNTRIES.filter(c=>id!=="sCountry"||c.code!=="ALL");list.sort((a,b)=>a.code==="ALL"?-1:b.code==="ALL"?1:countryName(a).slice(5).localeCompare(countryName(b).slice(5),state.lang));el.replaceChildren(...list.filter(c=>c.code===prev||!q||countryName(c).toLocaleLowerCase().includes(q)||c.code.toLowerCase()===q).map(c=>new Option(countryName(c),c.code)));if([...el.options].some(o=>o.value===prev))el.value=prev;else if(id==="sCountry")el.value="UA";else el.value="ALL";}refreshPickers();}
 const LANGS = {
   ru: {
     label: 'Русский',
@@ -893,12 +895,13 @@ function v12Flag(){const el=document.getElementById('v12Flag');const c=getSelect
 let buyApplied = null;
 function v12GoBuy(){const c=document.getElementById('buyCountry');document.getElementById("buyCountrySearch").value="";fillCountries();c.value=getSelectedCountry().code;for(const id of buyIds)document.getElementById(id).value=buyApplied?.[id]||'';document.querySelectorAll('[name=buyAccessories]').forEach(x=>x.checked=(buyApplied?.accessories||[]).includes(x.value));buyCurrency();openModal('buyModal');}
 const buyIds=['qSearch','fBrand','fMemory','fCondition','fLock','fCredit','fMin','fMax'];
-function buyCurrency(){const c=getCountryByCode(document.getElementById('buyCountry').value);document.getElementById('fMin').placeholder=({ru:'От',uk:'Від',en:'From',pl:'Od',de:'Ab'})[state.lang]+' ('+c.curCode+')';document.getElementById('fMax').placeholder=({ru:'До',uk:'До',en:'To',pl:'Do',de:'Bis'})[state.lang]+' ('+c.curCode+')';}
-function applyBuy(){const form=document.getElementById('buyForm');if(!form.reportValidity())return;const a=document.getElementById('fMin').value,b=document.getElementById('fMax').value;if(a!==''&&b!==''&&Number(a)>Number(b)){notify('Минимальная цена выше максимальной');return;}buyApplied=Object.fromEntries(buyIds.map(id=>[id,document.getElementById(id).value]));buyApplied.accessories=selectedAccessories('buyAccessories');document.getElementById('countrySelect').value=document.getElementById('buyCountry').value;v12Flag();closeModal('buyModal');refreshCatalog();document.getElementById('v12Catalog').scrollIntoView({block:'start'});}
+function buyCurrency(){refreshPickers();const c=getCountryByCode(document.getElementById('buyCountry').value);document.getElementById('fMin').placeholder=({ru:'От',uk:'Від',en:'From',pl:'Od',de:'Ab'})[state.lang]+' ('+c.curCode+')';document.getElementById('fMax').placeholder=({ru:'До',uk:'До',en:'To',pl:'Do',de:'Bis'})[state.lang]+' ('+c.curCode+')';}
+function applyBuy(){const form=document.getElementById('buyForm');if(!form.reportValidity())return;const a=document.getElementById('fMin').value,b=document.getElementById('fMax').value;if(a!==''&&b!==''&&Number(a)>Number(b)){notify(tr("Минимальная цена выше максимальной"));return;}buyApplied=Object.fromEntries(buyIds.map(id=>[id,document.getElementById(id).value]));buyApplied.accessories=selectedAccessories('buyAccessories');document.getElementById('countrySelect').value=document.getElementById('buyCountry').value;v12Flag();closeModal('buyModal');refreshCatalog();document.getElementById('v12Catalog').scrollIntoView({block:'start'});}
 
 function v12Translate(code){const labels={ru:['Купить','Продать','Мои объявления','Обновить','Последние объявления','Найти телефон','Разместить объявление','Избранное','Уведомления','Профиль'],uk:['Купити','Продати','Мої оголошення','Оновити','Останні оголошення','Знайти телефон','Розмістити оголошення','Обране','Сповіщення','Профіль'],en:['Buy','Sell','My listings','Refresh','Latest listings','Find a phone','Post a listing','Favorites','Notifications','Profile'],pl:['Kup','Sprzedaj','Moje ogłoszenia','Odśwież','Najnowsze ogłoszenia','Znajdź telefon','Dodaj ogłoszenie','Ulubione','Powiadomienia','Profil'],de:['Kaufen','Verkaufen','Meine Anzeigen','Aktualisieren','Neueste Anzeigen','Handy finden','Anzeige erstellen','Favoriten','Mitteilungen','Profil']};const a=labels[code]||labels.ru;['v12Buy','v12Sell','v12Mine','v12Refresh','v12Catalog','v122BuySub','v122SellSub','v122Fav','v122Bell','v122Profile'].forEach((id,i)=>document.getElementById(id).textContent=a[i]);document.getElementById('v12Slogan').textContent=LANGS[code].slogan+' 🌍';}
 
 function onHeaderCountryChange() {
+ refreshPickers();
   buyApplied=null;
   const code = document.getElementById('countrySelect').value;
   const sCountry = document.getElementById('sCountry');
@@ -963,6 +966,7 @@ function updateFilterCurrency() {
 }
 
 function updateSellCurrency() {
+ refreshPickers();
   const sCountryEl = document.getElementById('sCountry');
   const country = getCountryByCode(sCountryEl.value);
   const label = document.getElementById('sPriceLabel');
@@ -1000,7 +1004,7 @@ function updateFeeLabels(overrideCountry) {
 
   const feeNote = document.getElementById('publishFeeNote');
   if (true) {
-    feeNote.innerHTML = 'Тестовый черновик без оплаты, с тестовыми фото и видео. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.';
+    feeNote.innerHTML = tr("Тестовый черновик без оплаты, с тестовыми фото и видео. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.");
   } else {
     feeNote.textContent = 'Стоимость публикации: ' + localFee + '. Оплата пока не подключена. Курсы валют ориентировочные.';
   }
@@ -1228,7 +1232,7 @@ function selectedAccessories(name){return [...document.querySelectorAll('input[n
 function slotInputs(){return [...document.querySelectorAll('#sellModal input[data-slot]')];}
 function slotChanged(input){const img=input.parentElement.querySelector('img');if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.removeAttribute('src');img.hidden=true;try{validatePhotos([...input.files]);if(input.files[0]){img.dataset.url=URL.createObjectURL(input.files[0]);img.src=img.dataset.url;img.hidden=false;}}catch(e){input.value='';notify(e.message);}checkMedia();}
 function clearSlots(){for(const x of slotInputs()){x.value='';slotChanged(x);}}
-function checkMedia(){const inputs=slotInputs(), n=inputs.filter(x=>x.files.length).length, required=inputs.slice(0,7).filter(x=>x.files.length).length;document.getElementById('photoHint').textContent='Обязательные: '+required+'/7 · Всего: '+n+'/10';document.getElementById('videoHint').textContent=document.getElementById('sVideo').files.length?'Видео прикреплено ✓':'Видео не выбрано (необязательно)';}
+function checkMedia(){const inputs=slotInputs(), n=inputs.filter(x=>x.files.length).length, required=inputs.slice(0,7).filter(x=>x.files.length).length;document.getElementById('photoHint').textContent=tr("Обязательные: ")+required+'/7 · Всего: '+n+'/10';document.getElementById('videoHint').textContent=document.getElementById('sVideo').files.length?tr("Видео прикреплено ✓"):tr("Видео не выбрано (необязательно)");}
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1378,10 +1382,10 @@ async function publishListing() {
   const val = id => document.getElementById(id).value.trim();
   const country = val('sCountry');
   const listing = {brand:val('sBrand'), model:val('sModel'), memory:val('sMemory'), price:Number(val('sPrice')), currency:getCountryByCode(country).curCode, country, condition:val('sCondition'), lock_status:val('sLock'), credit_status:val('sCredit'), description:val('sDesc')};
-  if (!country || country === "ALL") { notify("Select a country"); return; }
-  if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify('Заполните модель, цену и описание.'); return; }
+  if (!country || country === "ALL") { notify(tr("Select a country")); return; }
+  if (!listing.model || !listing.description || !Number.isFinite(listing.price) || listing.price <= 0) { notify(tr("Заполните модель, цену и описание.")); return; }
   const inputs=slotInputs(), chosen=inputs.filter(x=>x.files.length), files=chosen.map(x=>x.files[0]), hint=document.getElementById('photoHint');
-  if(inputs.slice(0,7).some(x=>!x.files.length)){notify('Добавьте все 7 обязательных фотографий.');return;}
+  if(inputs.slice(0,7).some(x=>!x.files.length)){notify(tr("Добавьте все 7 обязательных фотографий."));return;}
   listing.accessories=selectedAccessories('sellAccessories');
   const videoInput=document.getElementById("sVideo"), video=videoInput.files[0];
   try { validatePhotos(files); validateVideo(video); } catch(e) { notify(e.message); return; }
@@ -1452,6 +1456,7 @@ function openDetails(id) {
 }
 
 function openModal(id) {
+ closePickers(); refreshPickers();
   if (id === 'sellModal') {
     updateSellCurrency();
     fillTelegramUsername();
@@ -1463,6 +1468,7 @@ function openModal(id) {
 }
 
 function closeModal(id) {
+ closePickers();
   document.getElementById(id).classList.remove('open');
   if (id === 'adminModal') { clearPaymentForm(); state.adminUnlocked = false; }
   syncTelegramButtons();
@@ -1640,11 +1646,20 @@ function lockAdmin() {
 }
 
 const FORM_TRANSLATIONS=[["Марка телефона", "Марка телефону", "Phone brand", "Marka telefonu", "Handymarke"], ["Объём памяти", "Обсяг пам’яті", "Storage", "Pamięć", "Speicher"], ["Состояние", "Стан", "Condition", "Stan", "Zustand"], ["Блокировка", "Блокування", "Lock status", "Blokada", "Sperre"], ["Кредит / Рассрочка", "Кредит / Розстрочка", "Credit / installments", "Kredyt / raty", "Kredit / Raten"], ["Модель телефона", "Модель телефону", "Phone model", "Model telefonu", "Handymodell"], ["Страна продавца", "Країна продавця", "Seller country", "Kraj sprzedawcy", "Verkäuferland"], ["Комплектация", "Комплектація", "Accessories", "Akcesoria", "Zubehör"], ["Коробка", "Коробка", "Box", "Pudełko", "Verpackung"], ["Кабель", "Кабель", "Cable", "Kabel", "Kabel"], ["Блок зарядки", "Зарядний блок", "Charger", "Ładowarka", "Ladegerät"], ["Документы", "Документи", "Documents", "Dokumenty", "Dokumente"], ["Чек", "Чек", "Receipt", "Paragon", "Beleg"], ["Все марки", "Усі марки", "All brands", "Wszystkie marki", "Alle Marken"], ["Любая память", "Будь-яка пам’ять", "Any storage", "Dowolna pamięć", "Beliebiger Speicher"], ["Любое состояние", "Будь-який стан", "Any condition", "Dowolny stan", "Beliebiger Zustand"], ["Новый / Идеал", "Новий / Ідеал", "New / mint", "Nowy / idealny", "Neu / neuwertig"], ["Хорошее (б/у)", "Хороший (вживаний)", "Good (used)", "Dobry (używany)", "Gut (gebraucht)"], ["Есть следы использования", "Є сліди використання", "Signs of use", "Ślady użycia", "Gebrauchsspuren"], ["Смартфон на запчасти", "Смартфон на запчастини", "For parts", "Na części", "Für Ersatzteile"], ["Любая блокировка", "Будь-яке блокування", "Any lock status", "Dowolna blokada", "Beliebige Sperre"], ["Neverlock (все SIM)", "Neverlock (усі SIM)", "Unlocked (all SIMs)", "Bez blokady SIM", "Ohne SIM-Sperre"], ["Под оператора", "Під оператора", "Carrier locked", "Blokada operatora", "Netlock"], ["MDM / Обход", "MDM / Обхід", "MDM / bypass", "MDM / obejście", "MDM / Umgehung"], ["Кредит: любой", "Кредит: будь-який", "Any credit status", "Dowolny kredyt", "Beliebiger Kreditstatus"], ["Не в кредите", "Не в кредиті", "No credit", "Bez kredytu", "Kein Kredit"], ["Кредит выплачен", "Кредит виплачено", "Credit paid off", "Kredyt spłacony", "Kredit abbezahlt"], ["В кредите", "У кредиті", "Credit outstanding", "Kredyt aktywny", "Kredit offen"], ["Купить смартфон", "Купити смартфон", "Buy a smartphone", "Kup smartfon", "Smartphone kaufen"], ["📱 Подать объявление", "📱 Подати оголошення", "📱 Post a listing", "📱 Dodaj ogłoszenie", "📱 Anzeige erstellen"], ["🔍 Найти объявления", "🔍 Знайти оголошення", "🔍 Find listings", "🔍 Znajdź ogłoszenia", "🔍 Anzeigen finden"], ["Сбросить фильтры", "Скинути фільтри", "Reset filters", "Resetuj filtry", "Filter zurücksetzen"], ["Создать тестовый черновик", "Створити тестову чернетку", "Create test draft", "Utwórz szkic testowy", "Testentwurf erstellen"], ["Бренд", "Бренд", "Brand", "Marka", "Marke"], ["Модель", "Модель", "Model", "Model", "Modell"], ["Память", "Пам’ять", "Storage", "Pamięć", "Speicher"], ["Страна продажи", "Країна продажу", "Country of sale", "Kraj sprzedaży", "Verkaufsland"], ["Поиск страны", "Пошук країни", "Search country", "Szukaj kraju", "Land suchen"], ["Диапазон цены (ориентировочно)", "Діапазон ціни (орієнтовно)", "Price range (approx.)", "Zakres cen (orientacyjny)", "Preisspanne (ca.)"]];
-function translateForms(code){const i=["ru","uk","en","pl","de"].indexOf(code);const map=new Map(FORM_TRANSLATIONS.map(a=>[a[0],a[i]]));for(const el of document.querySelectorAll("#buyModal label,#sellModal label,#buyModal option,#sellModal option,#buyModal button,#sellModal button,#buyTitle,#sellModal h3,[id$=CountrySearch],#countrySelectSearch")){if(el.children.length)continue;if(el.tagName==="OPTION"&&el.parentElement.id.toLowerCase().includes("country"))continue;if(el.tagName==="INPUT"){el.placeholder=map.get("Поиск страны");continue;}const base=el.dataset.ru||(el.dataset.ru=el.textContent.trim());const key=base.replace(/ \*$/, "");if(map.has(key))el.textContent=map.get(key)+(base.endsWith(" *")?" *":"");}}
+FORM_TRANSLATIONS.push(...[["Описание смартфона от продавца своими словами", "Опис смартфона своїми словами", "Describe the smartphone in your own words", "Opisz smartfon własnymi słowami", "Beschreiben Sie das Smartphone mit eigenen Worten"], ["Напишите честно своими словами: как держит батарея, менялся ли экран, что в комплекте...", "Опишіть чесно стан батареї, заміну екрана та комплектацію...", "Describe battery life, screen replacement and included accessories honestly...", "Opisz uczciwie baterię, wymianę ekranu i akcesoria...", "Beschreiben Sie ehrlich Akkulaufzeit, Displaytausch und Zubehör..."], ["Telegram (@ник)", "Telegram (@нік)", "Telegram (@username)", "Telegram (@nazwa)", "Telegram (@Benutzername)"], ["Телефон (пока недоступен)", "Телефон (поки недоступний)", "Phone (not available yet)", "Telefon (jeszcze niedostępny)", "Telefon (noch nicht verfügbar)"], ["Фото смартфона: 7 обязательных, до 10 всего", "Фото смартфона: 7 обов’язкових, до 10 загалом", "Phone photos: 7 required, up to 10 total", "Zdjęcia: 7 wymaganych, maks. 10", "Handyfotos: 7 Pflichtfotos, insgesamt bis zu 10"], ["1. Передняя сторона", "1. Передня сторона", "1. Front", "1. Przód", "1. Vorderseite"], ["2. Задняя сторона", "2. Задня сторона", "2. Back", "2. Tył", "2. Rückseite"], ["3. Левая грань", "3. Ліва грань", "3. Left edge", "3. Lewa krawędź", "3. Linke Seite"], ["4. Правая грань", "4. Права грань", "4. Right edge", "4. Prawa krawędź", "4. Rechte Seite"], ["5. Верхняя грань", "5. Верхня грань", "5. Top edge", "5. Górna krawędź", "5. Oberseite"], ["6. Нижняя грань", "6. Нижня грань", "6. Bottom edge", "6. Dolna krawędź", "6. Unterseite"], ["7. Включённый экран", "7. Увімкнений екран", "7. Screen on", "7. Włączony ekran", "7. Display eingeschaltet"], ["8. Дополнительное фото 1", "8. Додаткове фото 1", "8. Extra photo 1", "8. Dodatkowe zdjęcie 1", "8. Zusatzfoto 1"], ["9. Дополнительное фото 2", "9. Додаткове фото 2", "9. Extra photo 2", "9. Dodatkowe zdjęcie 2", "9. Zusatzfoto 2"], ["10. Дополнительное фото 3", "10. Додаткове фото 3", "10. Extra photo 3", "10. Dodatkowe zdjęcie 3", "10. Zusatzfoto 3"], ["Видео включения и работы смартфона (необязательно)", "Відео роботи смартфона (необов’язково)", "Video of the phone working (optional)", "Film działania telefonu (opcjonalnie)", "Video zur Funktion des Handys (optional)"], ["JPEG, PNG, WebP — до 10 МиБ на фото", "JPEG, PNG, WebP — до 10 МіБ на фото", "JPEG, PNG, WebP — up to 10 MiB per photo", "JPEG, PNG, WebP — do 10 MiB na zdjęcie", "JPEG, PNG, WebP — bis 10 MiB pro Foto"], ["MP4 — до 50 МиБ", "MP4 — до 50 МіБ", "MP4 — up to 50 MiB", "MP4 — do 50 MiB", "MP4 — bis 50 MiB"], ["Обязательные: ", "Обов’язкові: ", "Required: ", "Wymagane: ", "Pflichtfotos: "], [" · Всего: ", " · Усього: ", " · Total: ", " · Razem: ", " · Gesamt: "], ["Видео прикреплено ✓", "Відео додано ✓", "Video attached ✓", "Film dodany ✓", "Video angehängt ✓"], ["Видео не выбрано (необязательно)", "Відео не вибрано (необов’язково)", "No video selected (optional)", "Nie wybrano filmu (opcjonalnie)", "Kein Video ausgewählt (optional)"], ["Тестовый черновик без оплаты, с тестовыми фото и видео. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.", "Тестова чернетка без оплати, з тестовими фото й відео. Після схвалення доступна лише в тестовому каталозі адміністратора. Реальні продажі ще не запущено.", "Free test draft with test photos and video. Once approved, it appears only in the admin test catalog. Real sales are not enabled yet.", "Bezpłatny szkic testowy ze zdjęciami i filmem. Po zatwierdzeniu dostępny tylko w katalogu testowym administratora. Sprzedaż nie jest jeszcze uruchomiona.", "Kostenloser Testentwurf mit Testfotos und Video. Nach Freigabe nur im Admin-Testkatalog sichtbar. Echte Verkäufe sind noch nicht aktiviert."], ["Минимальная цена выше максимальной", "Мінімальна ціна вища за максимальну", "Minimum price exceeds maximum price", "Cena minimalna przekracza maksymalną", "Mindestpreis übersteigt Höchstpreis"], ["Select a country", "Виберіть країну", "Select a country", "Wybierz kraj", "Land auswählen"], ["Заполните модель, цену и описание.", "Заповніть модель, ціну та опис.", "Enter the model, price and description.", "Wpisz model, cenę i opis.", "Modell, Preis und Beschreibung eingeben."], ["Добавьте все 7 обязательных фотографий.", "Додайте всі 7 обов’язкових фотографій.", "Add all 7 required photos.", "Dodaj wszystkie 7 wymaganych zdjęć.", "Alle 7 Pflichtfotos hinzufügen."], ["Нет результатов", "Немає результатів", "No results", "Brak wyników", "Keine Ergebnisse"], ["Понятно", "Зрозуміло", "OK", "Rozumiem", "OK"], ["Сохранить настройки", "Зберегти налаштування", "Save settings", "Zapisz ustawienia", "Einstellungen speichern"], ["Войти", "Увійти", "Sign in", "Zaloguj się", "Anmelden"]]);
+function tr(key){const row=FORM_TRANSLATIONS.find(a=>a[0]===key);return row?.[["ru","uk","en","pl","de"].indexOf(state.lang)]||key;}
+function translateForms(code){for(const el of document.querySelectorAll('#buyModal label,#sellModal label,#buyModal option,#sellModal option,#buyModal button,#sellModal button,#buyTitle,#sellModal h3,[data-access],.slot-card span,#photoHint,#videoHint')){if(el.children.length||el.closest('.country-picker'))continue;if(el.tagName==='OPTION'&&el.parentElement.id.toLowerCase().includes('country'))continue;if(['sPriceLabel','photoHint','videoHint'].includes(el.id))continue;const base=el.dataset.ru||(el.dataset.ru=el.textContent.trim());el.textContent=tr(base.replace(/ \*$/, ''))+(base.endsWith(' *')?' *':'');}const d=document.getElementById('sDesc');d.dataset.ru ||= d.placeholder;d.placeholder=tr(d.dataset.ru);checkMedia();syncTelegramButtons();}
+const pickerIds=['countrySelect','sCountry','buyCountry'];
+function setupPickers(){for(const id of pickerIds){const select=document.getElementById(id), search=document.getElementById(id+'Search');const wrap=document.createElement('div');wrap.className='country-picker';select.before(wrap);wrap.append(select);select.hidden=true;select.style.display='none';const button=document.createElement('button');button.type='button';button.className='btn country-trigger';button.setAttribute('aria-expanded','false');wrap.append(button);const panel=document.createElement('div');panel.className='country-panel';panel.hidden=true;wrap.append(panel);panel.append(search);search.removeAttribute('oninput');search.style.width='100%';const list=document.createElement('div');list.className='country-results';panel.append(list);function draw(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();for(const o of select.options){const c=getCountryByCode(o.value);if(q&&!['ru','uk','en','pl','de'].some(l=>countryName(c,l).toLocaleLowerCase().includes(q))&&!o.value.toLowerCase().includes(q))continue;const b=document.createElement('button');b.type='button';b.className='btn country-result';b.textContent=o.textContent;b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change'));closePickers();refreshPickers();};list.append(b);}if(!list.children.length)list.textContent=tr('Нет результатов');}button.onclick=()=>{const was=!panel.hidden;closePickers();if(was)return;panel.hidden=false;button.setAttribute('aria-expanded','true');search.value='';draw();search.focus();};search.addEventListener('input',draw);select.addEventListener('change',refreshPickers);}}
+function closePickers(){document.querySelectorAll('.country-panel').forEach(p=>p.hidden=true);document.querySelectorAll('.country-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}
+function refreshPickers(){for(const id of pickerIds){const s=document.getElementById(id),w=s.closest('.country-picker');if(!w)continue;w.querySelector('.country-trigger').textContent=(s.selectedOptions[0]?.textContent||'')+' ▾';document.getElementById(id+'Search').placeholder=tr('Поиск страны');}}
+document.addEventListener('click',e=>{if(!e.target.closest('.country-picker'))closePickers();});
+
 loadState();
 state.items = []; state.votes = {};
 applyTheme();
 initSelectors();
+setupPickers();
 setLang(state.lang);
 initTelegram();
 authenticateTelegram();
