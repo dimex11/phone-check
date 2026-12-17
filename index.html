@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonex V12.9 — Купить и продать телефон по всему миру</title>
+<title>Fonex V13.0 — Купить и продать телефон по всему миру</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -277,7 +277,7 @@ header{box-shadow:0 5px 18px #07132924}
 .fonex-earth{display:inline-block;font-size:.82em;font-style:normal;vertical-align:.04em;letter-spacing:0}
 [data-theme="light"] .fonex-silver{color:#142c49;text-shadow:0 1px 0 #ffffff90}
 [data-theme="light"] .wordmark b{color:#075aab;text-shadow:none}
-.v122-top .brand-name #v12Flag{position:absolute;right:1px;bottom:-5px;font-size:10px;line-height:1}
+.v122-top .brand-name #v12Flag{position:absolute;right:1px;bottom:-5px;font-size:10px;line-height:1}.v122-top .brand-name #v12Flag[hidden]{display:none}
 @media(max-width:360px){.v122-top{grid-template-columns:28px 28px minmax(0,1fr) 28px 28px}.v122-top .btn{width:28px}.v122-top .brand-name .wordmark{font-size:clamp(11px,4.5vw,17px)}}
 
 /* V12.7 Sky Blue — light theme only */
@@ -301,7 +301,7 @@ header{box-shadow:0 5px 18px #07132924}
 
 <header>
   <div class="header-inner">
-<div class="v122-top"><button class="btn" id="v122Menu" aria-label="Меню" aria-expanded="false" onclick="v122MenuToggle()">☰</button><button class="btn" onclick="openModal('rulesModal')" id="tRulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14M8 7h8M8 11h8"/></svg></button><div class="brand-name"><span class="wordmark" aria-label="FONEX WORLD"><svg class="fonex-mark" viewBox="0 0 40 42" aria-hidden="true"><defs><linearGradient id="fonexBlue" x2="0.25" y2="1"><stop stop-color="#79edff"/><stop offset=".48" stop-color="#13b9ef"/><stop offset="1" stop-color="#0754d9"/></linearGradient></defs><path fill="url(#fonexBlue)" d="M8 15Q12 3 25 3H39Q35 13 25 13H17Q11 13 8 15ZM4 28Q8 17 20 17H31Q27 26 18 26H12Q7 26 4 28ZM1 40L5 30H15Q11 39 1 40Z"/></svg><span class="fonex-lettering"><span class="fonex-silver">FONEX</span> <b>W<span class="fonex-earth" aria-hidden="true">🌍</span>RLD</b></span></span><span id="v12Flag">🌍</span></div><div class="lang-dropdown">
+<div class="v122-top"><button class="btn" id="v122Menu" aria-label="Меню" aria-expanded="false" onclick="v122MenuToggle()">☰</button><button class="btn" onclick="openModal('rulesModal')" id="tRulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14M8 7h8M8 11h8"/></svg></button><div class="brand-name"><span class="wordmark" aria-label="FONEX WORLD"><svg class="fonex-mark" viewBox="0 0 40 42" aria-hidden="true"><defs><linearGradient id="fonexBlue" x2="0.25" y2="1"><stop stop-color="#79edff"/><stop offset=".48" stop-color="#13b9ef"/><stop offset="1" stop-color="#0754d9"/></linearGradient></defs><path fill="url(#fonexBlue)" d="M8 15Q12 3 25 3H39Q35 13 25 13H17Q11 13 8 15ZM4 28Q8 17 20 17H31Q27 26 18 26H12Q7 26 4 28ZM1 40L5 30H15Q11 39 1 40Z"/></svg><span class="fonex-lettering"><span class="fonex-silver">FONEX</span> <b>W<span class="fonex-earth" aria-hidden="true">🌍</span>RLD</b></span></span><span id="v12Flag" hidden></span></div><div class="lang-dropdown">
         <button class="btn" onclick="toggleLangMenu(event)" id="tLangBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></button>
         <div class="lang-menu" id="langMenu"></div>
       </div><button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Переключить тему">🌙</button></div><div id="v122Panel" hidden><span id="tSlogan" hidden></span>    <div class="actions-row">
@@ -325,7 +325,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V12.9: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V13.0: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -915,7 +915,7 @@ function initSelectors() {
 function v122MenuToggle(){const p=document.getElementById('v122Panel');p.hidden=!p.hidden;document.getElementById('v122Menu').setAttribute('aria-expanded',String(!p.hidden));}
 function v122Soon(){notify(({ru:'Функция в разработке',uk:'Функція в розробці',en:'Coming soon',pl:'W przygotowaniu',de:'In Entwicklung'})[state.lang]||'Coming soon');}
 function v122Profile(){if(!serverProfile){notify('Подключитесь через Telegram');return;}document.getElementById('vTitle').textContent=document.getElementById('v122Profile').textContent;const b=document.getElementById('vBody');b.replaceChildren();const d=document.createElement('div');d.className='rule-item';d.textContent=[serverProfile.first_name,serverProfile.last_name,serverProfile.username?'@'+serverProfile.username:''].filter(Boolean).join(' ')||'Telegram';b.append(d);openModal('viewModal');}
-function v12Flag(){document.getElementById('v12Flag').textContent=getSelectedCountry().name.split(' ')[0];}
+function v12Flag(){const el=document.getElementById('v12Flag');const c=getSelectedCountry();el.hidden=c.code==='ALL';el.textContent=el.hidden?'':c.name.split(' ')[0];}
 let buyApplied = null;
 function v12GoBuy(){const c=document.getElementById('buyCountry');c.replaceChildren(...Array.from(document.getElementById('countrySelect').options,o=>o.cloneNode(true)));c.value=getSelectedCountry().code;for(const id of buyIds)document.getElementById(id).value=buyApplied?.[id]||'';document.querySelectorAll('[name=buyAccessories]').forEach(x=>x.checked=(buyApplied?.accessories||[]).includes(x.value));buyCurrency();openModal('buyModal');}
 const buyIds=['qSearch','fBrand','fMemory','fCondition','fLock','fCredit','fMin','fMax'];
