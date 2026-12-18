@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonex V13.4 — Купить и продать телефон по всему миру</title>
+<title>Fonex V13.4.1 — Купить и продать телефон по всему миру</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -328,7 +328,7 @@ header{box-shadow:0 5px 18px #07132924}
 <div class="v122-heading"><h2 class="v12-section" id="v12Catalog" tabindex="-1"></h2><button class="btn" id="v12Refresh" onclick="refreshCatalog()"></button></div>
 <button class="btn btn-full" id="tFilterBtn" onclick="v12GoBuy()" hidden>Фильтры</button><div id="buyResults" role="status" hidden></div>
   <div id="authStatus" class="rule-item" role="status" aria-live="polite">Подключение к Telegram…</div>
-  <div class="demo-notice">Облачный тест V13.4: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
+  <div class="demo-notice">Облачный тест V13.4.1: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.</div>
   <div id="catalogStatus" class="rule-item" role="status"></div><div class="grid" id="cardsGrid"></div>
 </div>
 
@@ -916,6 +916,102 @@ function onHeaderCountryChange() {
   refreshCatalog();
 }
 
+const RULES_I18N = {
+  "ru": [
+    "Правила площадки и тарифы",
+    "Фото и видео фиксация",
+    "При подаче объявления обязательно загрузить <b>7 обязательных фотографий</b>: передняя и задняя стороны, четыре грани и включённый экран. До 3 дополнительных фото. Видео — необязательно.",
+    "Честное описание и история",
+    "Указывайте реальное состояние (включая «Смартфон на запчасти»), статус блокировки и описание устройства своими словами.",
+    "Стоимость подачи объявлений",
+    "Первое объявление — БЕСПЛАТНО",
+    "Второе и последующие",
+    "Украина",
+    "или",
+    "для выбранной страны",
+    "Понятно, перейти к объявлениям"
+  ],
+  "uk": [
+    "Правила майданчика й тарифи",
+    "Фото- та відеофіксація",
+    "Під час подання оголошення необхідно завантажити <b>7 обов’язкових фотографій</b>: передня й задня сторони, чотири грані та увімкнений екран. До 3 додаткових фото. Відео — необов’язкове.",
+    "Чесний опис та історія",
+    "Вказуйте реальний стан (зокрема «Смартфон на запчастини»), статус блокування та опис пристрою своїми словами.",
+    "Вартість подання оголошень",
+    "Перше оголошення — БЕЗКОШТОВНО",
+    "Друге та наступні",
+    "Україна",
+    "або",
+    "для вибраної країни",
+    "Зрозуміло, перейти до оголошень"
+  ],
+  "en": [
+    "Marketplace rules and fees",
+    "Photo and video documentation",
+    "When posting a listing, upload <b>7 required photos</b>: front, back, all four edges and the screen switched on. Up to 3 additional photos. Video is optional.",
+    "Honest description and history",
+    "State the actual condition (including “Smartphone for parts”), lock status and describe the device in your own words.",
+    "Listing fees",
+    "First listing — FREE",
+    "Second and subsequent listings",
+    "Ukraine",
+    "or",
+    "for the selected country",
+    "Understood, go to listings"
+  ],
+  "pl": [
+    "Zasady platformy i opłaty",
+    "Dokumentacja zdjęciowa i wideo",
+    "Dodając ogłoszenie, prześlij <b>7 obowiązkowych zdjęć</b>: przód, tył, cztery krawędzie i włączony ekran. Do 3 dodatkowych zdjęć. Wideo jest opcjonalne.",
+    "Rzetelny opis i historia",
+    "Podaj rzeczywisty stan (w tym „Smartfon na części”), status blokady i opisz urządzenie własnymi słowami.",
+    "Opłaty za ogłoszenia",
+    "Pierwsze ogłoszenie — BEZPŁATNE",
+    "Drugie i kolejne ogłoszenia",
+    "Ukraina",
+    "lub",
+    "dla wybranego kraju",
+    "Rozumiem, przejdź do ogłoszeń"
+  ],
+  "de": [
+    "Marktplatzregeln und Gebühren",
+    "Foto- und Videodokumentation",
+    "Beim Erstellen einer Anzeige sind <b>7 Pflichtfotos</b> hochzuladen: Vorder- und Rückseite, alle vier Kanten und das eingeschaltete Display. Bis zu 3 zusätzliche Fotos. Video ist optional.",
+    "Ehrliche Beschreibung und Vorgeschichte",
+    "Gib den tatsächlichen Zustand (auch „Smartphone als Ersatzteilspender“), den Sperrstatus und eine Beschreibung des Geräts in eigenen Worten an.",
+    "Anzeigengebühren",
+    "Erste Anzeige — KOSTENLOS",
+    "Zweite und weitere Anzeigen",
+    "Ukraine",
+    "oder",
+    "für das ausgewählte Land",
+    "Verstanden, zu den Anzeigen"
+  ],
+  "zh": [
+    "平台规则和费用",
+    "照片和视频记录",
+    "发布商品时须上传<b>7张必需照片</b>：正面、背面、四个侧边及亮屏照片。最多可添加3张额外照片。视频为选填。",
+    "如实描述及使用历史",
+    "请注明实际状况（包括“仅供拆件的手机”）、锁定状态，并用自己的话描述设备。",
+    "发布费用",
+    "首条商品信息免费",
+    "第二条及后续商品信息",
+    "乌克兰",
+    "或",
+    "所选国家或地区",
+    "已了解，前往商品列表"
+  ]
+};
+function translateRules(code) {
+  const r = RULES_I18N[code] || RULES_I18N.ru;
+  document.getElementById('tRulesTitle').textContent = '📌 ' + r[0];
+  document.getElementById('tRule1').innerHTML = `<b>1. ${r[1]}:</b><br>${r[2]}`;
+  document.getElementById('tRule2').innerHTML = `<b>2. ${r[3]}:</b><br>${r[4]}`;
+  document.getElementById('tRule3').innerHTML = `<b>3. ${r[5]}:</b><br>• <b>${r[6]}</b>.<br>• ${r[7]} — <b><span id="priceUahShow"></span> ₴</b> (${r[8]}) ${r[9]} <b>$<span id="priceUsdShow"></span></b> (${r[10]}: <span id="localFeeShow"></span>).`;
+  document.getElementById('tRulesOk').textContent = r[11];
+  updateFeeLabels(getSelectedCountry());
+}
+
 function setLang(code) {
   if (!LANGS[code]) return;
   state.lang = code; document.documentElement.lang=code==='zh'?'zh-CN':code;
@@ -935,6 +1031,7 @@ function setLang(code) {
   document.getElementById('tResetBtn').textContent = t.resetBtn;
   document.getElementById('qSearch').placeholder = t.searchPh;
   v12Translate(code);
+  translateRules(code);
   fillCountries(); translateForms(code); updateSellCurrency(); buyCurrency();
   v12Flag();
   refreshLocalizedStatus();
@@ -1655,7 +1752,7 @@ function lockAdmin() {
 const FORM_TRANSLATIONS=[["Марка телефона", "Марка телефону", "Phone brand", "Marka telefonu", "Handymarke", "手机品牌"], ["Объём памяти", "Обсяг пам’яті", "Storage", "Pamięć", "Speicher", "存储容量"], ["Состояние", "Стан", "Condition", "Stan", "Zustand", "成色"], ["Блокировка", "Блокування", "Lock status", "Blokada", "Sperre", "锁定状态"], ["Кредит / Рассрочка", "Кредит / Розстрочка", "Credit / installments", "Kredyt / raty", "Kredit / Raten", "贷款／分期"], ["Модель телефона", "Модель телефону", "Phone model", "Model telefonu", "Handymodell", "手机型号"], ["Страна продавца", "Країна продавця", "Seller country", "Kraj sprzedawcy", "Verkäuferland", "卖家国家"], ["Комплектация", "Комплектація", "Accessories", "Akcesoria", "Zubehör", "配件"], ["Коробка", "Коробка", "Box", "Pudełko", "Verpackung", "包装盒"], ["Кабель", "Кабель", "Cable", "Kabel", "Kabel", "数据线"], ["Блок зарядки", "Зарядний блок", "Charger", "Ładowarka", "Ladegerät", "充电器"], ["Документы", "Документи", "Documents", "Dokumenty", "Dokumente", "文件"], ["Чек", "Чек", "Receipt", "Paragon", "Beleg", "收据"], ["Все марки", "Усі марки", "All brands", "Wszystkie marki", "Alle Marken", "所有品牌"], ["Любая память", "Будь-яка пам’ять", "Any storage", "Dowolna pamięć", "Beliebiger Speicher", "不限容量"], ["Любое состояние", "Будь-який стан", "Any condition", "Dowolny stan", "Beliebiger Zustand", "不限成色"], ["Новый / Идеал", "Новий / Ідеал", "New / mint", "Nowy / idealny", "Neu / neuwertig", "全新／完美"], ["Хорошее (б/у)", "Хороший (вживаний)", "Good (used)", "Dobry (używany)", "Gut (gebraucht)", "良好（二手）"], ["Есть следы использования", "Є сліди використання", "Signs of use", "Ślady użycia", "Gebrauchsspuren", "有使用痕迹"], ["Смартфон на запчасти", "Смартфон на запчастини", "For parts", "Na części", "Für Ersatzteile", "零件机"], ["Любая блокировка", "Будь-яке блокування", "Any lock status", "Dowolna blokada", "Beliebige Sperre", "不限锁定状态"], ["Neverlock (все SIM)", "Neverlock (усі SIM)", "Unlocked (all SIMs)", "Bez blokady SIM", "Ohne SIM-Sperre", "无锁（所有SIM卡）"], ["Под оператора", "Під оператора", "Carrier locked", "Blokada operatora", "Netlock", "运营商锁"], ["MDM / Обход", "MDM / Обхід", "MDM / bypass", "MDM / obejście", "MDM / Umgehung", "MDM／绕过"], ["Кредит: любой", "Кредит: будь-який", "Any credit status", "Dowolny kredyt", "Beliebiger Kreditstatus", "不限贷款状态"], ["Не в кредите", "Не в кредиті", "No credit", "Bez kredytu", "Kein Kredit", "无贷款"], ["Кредит выплачен", "Кредит виплачено", "Credit paid off", "Kredyt spłacony", "Kredit abbezahlt", "贷款已还清"], ["В кредите", "У кредиті", "Credit outstanding", "Kredyt aktywny", "Kredit offen", "贷款未还清"], ["Купить смартфон", "Купити смартфон", "Buy a smartphone", "Kup smartfon", "Smartphone kaufen", "购买手机"], ["📱 Подать объявление", "📱 Подати оголошення", "📱 Post a listing", "📱 Dodaj ogłoszenie", "📱 Anzeige erstellen", "📱 发布商品"], ["🔍 Найти объявления", "🔍 Знайти оголошення", "🔍 Find listings", "🔍 Znajdź ogłoszenia", "🔍 Anzeigen finden", "🔍 搜索商品"], ["Сбросить фильтры", "Скинути фільтри", "Reset filters", "Resetuj filtry", "Filter zurücksetzen", "重置筛选"], ["Создать тестовый черновик", "Створити тестову чернетку", "Create test draft", "Utwórz szkic testowy", "Testentwurf erstellen", "创建测试草稿"], ["Бренд", "Бренд", "Brand", "Marka", "Marke", "品牌"], ["Модель", "Модель", "Model", "Model", "Modell", "型号"], ["Память", "Пам’ять", "Storage", "Pamięć", "Speicher", "存储容量"], ["Страна продажи", "Країна продажу", "Country of sale", "Kraj sprzedaży", "Verkaufsland", "出售国家"], ["Поиск страны", "Пошук країни", "Search country", "Szukaj kraju", "Land suchen", "搜索国家"], ["Диапазон цены (ориентировочно)", "Діапазон ціни (орієнтовно)", "Price range (approx.)", "Zakres cen (orientacyjny)", "Preisspanne (ca.)", "价格范围（估计）"]];
 FORM_TRANSLATIONS.push(...[["Описание смартфона от продавца своими словами", "Опис смартфона своїми словами", "Describe the smartphone in your own words", "Opisz smartfon własnymi słowami", "Beschreiben Sie das Smartphone mit eigenen Worten", "卖家自行描述手机"], ["Напишите честно своими словами: как держит батарея, менялся ли экран, что в комплекте...", "Опишіть чесно стан батареї, заміну екрана та комплектацію...", "Describe battery life, screen replacement and included accessories honestly...", "Opisz uczciwie baterię, wymianę ekranu i akcesoria...", "Beschreiben Sie ehrlich Akkulaufzeit, Displaytausch und Zubehör...", "请如实描述电池续航、屏幕更换及配件…"], ["Telegram (@ник)", "Telegram (@нік)", "Telegram (@username)", "Telegram (@nazwa)", "Telegram (@Benutzername)", "Telegram（用户名）"], ["Телефон (пока недоступен)", "Телефон (поки недоступний)", "Phone (not available yet)", "Telefon (jeszcze niedostępny)", "Telefon (noch nicht verfügbar)", "电话（暂不可用）"], ["Фото смартфона: 7 обязательных, до 10 всего", "Фото смартфона: 7 обов’язкових, до 10 загалом", "Phone photos: 7 required, up to 10 total", "Zdjęcia: 7 wymaganych, maks. 10", "Handyfotos: 7 Pflichtfotos, insgesamt bis zu 10", "手机照片：必需7张，最多10张"], ["1. Передняя сторона", "1. Передня сторона", "1. Front", "1. Przód", "1. Vorderseite", "1. 正面"], ["2. Задняя сторона", "2. Задня сторона", "2. Back", "2. Tył", "2. Rückseite", "2. 背面"], ["3. Левая грань", "3. Ліва грань", "3. Left edge", "3. Lewa krawędź", "3. Linke Seite", "3. 左侧"], ["4. Правая грань", "4. Права грань", "4. Right edge", "4. Prawa krawędź", "4. Rechte Seite", "4. 右侧"], ["5. Верхняя грань", "5. Верхня грань", "5. Top edge", "5. Górna krawędź", "5. Oberseite", "5. 顶部"], ["6. Нижняя грань", "6. Нижня грань", "6. Bottom edge", "6. Dolna krawędź", "6. Unterseite", "6. 底部"], ["7. Включённый экран", "7. Увімкнений екран", "7. Screen on", "7. Włączony ekran", "7. Display eingeschaltet", "7. 亮屏"], ["8. Дополнительное фото 1", "8. Додаткове фото 1", "8. Extra photo 1", "8. Dodatkowe zdjęcie 1", "8. Zusatzfoto 1", "8. 附加照片1"], ["9. Дополнительное фото 2", "9. Додаткове фото 2", "9. Extra photo 2", "9. Dodatkowe zdjęcie 2", "9. Zusatzfoto 2", "9. 附加照片2"], ["10. Дополнительное фото 3", "10. Додаткове фото 3", "10. Extra photo 3", "10. Dodatkowe zdjęcie 3", "10. Zusatzfoto 3", "10. 附加照片3"], ["Видео включения и работы смартфона (необязательно)", "Відео роботи смартфона (необов’язково)", "Video of the phone working (optional)", "Film działania telefonu (opcjonalnie)", "Video zur Funktion des Handys (optional)", "手机运行视频（可选）"], ["JPEG, PNG, WebP — до 10 МиБ на фото", "JPEG, PNG, WebP — до 10 МіБ на фото", "JPEG, PNG, WebP — up to 10 MiB per photo", "JPEG, PNG, WebP — do 10 MiB na zdjęcie", "JPEG, PNG, WebP — bis 10 MiB pro Foto", "JPEG、PNG、WebP，每张最多10 MiB"], ["MP4 — до 50 МиБ", "MP4 — до 50 МіБ", "MP4 — up to 50 MiB", "MP4 — do 50 MiB", "MP4 — bis 50 MiB", "MP4，最多50 MiB"], ["Обязательные: ", "Обов’язкові: ", "Required: ", "Wymagane: ", "Pflichtfotos: ", "必需： "], [" · Всего: ", " · Усього: ", " · Total: ", " · Razem: ", " · Gesamt: ", " · 总计： "], ["Видео прикреплено ✓", "Відео додано ✓", "Video attached ✓", "Film dodany ✓", "Video angehängt ✓", "已添加视频 ✓"], ["Видео не выбрано (необязательно)", "Відео не вибрано (необов’язково)", "No video selected (optional)", "Nie wybrano filmu (opcjonalnie)", "Kein Video ausgewählt (optional)", "未选择视频（可选）"], ["Тестовый черновик без оплаты, с тестовыми фото и видео. После одобрения доступен только в тестовом каталоге администратора. Реальные продажи пока не запускаем.", "Тестова чернетка без оплати, з тестовими фото й відео. Після схвалення доступна лише в тестовому каталозі адміністратора. Реальні продажі ще не запущено.", "Free test draft with test photos and video. Once approved, it appears only in the admin test catalog. Real sales are not enabled yet.", "Bezpłatny szkic testowy ze zdjęciami i filmem. Po zatwierdzeniu dostępny tylko w katalogu testowym administratora. Sprzedaż nie jest jeszcze uruchomiona.", "Kostenloser Testentwurf mit Testfotos und Video. Nach Freigabe nur im Admin-Testkatalog sichtbar. Echte Verkäufe sind noch nicht aktiviert.", "免费测试草稿，含测试照片和视频。审核通过后仅在管理员测试目录显示。暂未开放实际销售。"], ["Минимальная цена выше максимальной", "Мінімальна ціна вища за максимальну", "Minimum price exceeds maximum price", "Cena minimalna przekracza maksymalną", "Mindestpreis übersteigt Höchstpreis", "最低价格高于最高价格"], ["Select a country", "Виберіть країну", "Select a country", "Wybierz kraj", "Land auswählen", "请选择国家"], ["Заполните модель, цену и описание.", "Заповніть модель, ціну та опис.", "Enter the model, price and description.", "Wpisz model, cenę i opis.", "Modell, Preis und Beschreibung eingeben.", "请输入型号、价格和描述。"], ["Добавьте все 7 обязательных фотографий.", "Додайте всі 7 обов’язкових фотографій.", "Add all 7 required photos.", "Dodaj wszystkie 7 wymaganych zdjęć.", "Alle 7 Pflichtfotos hinzufügen.", "请添加全部7张必需照片。"], ["Нет результатов", "Немає результатів", "No results", "Brak wyników", "Keine Ergebnisse", "无结果"], ["Понятно", "Зрозуміло", "OK", "Rozumiem", "OK", "知道了"], ["Сохранить настройки", "Зберегти налаштування", "Save settings", "Zapisz ustawienia", "Einstellungen speichern", "保存设置"], ["Войти", "Увійти", "Sign in", "Zaloguj się", "Anmelden", "登录"]]);
 FORM_TRANSLATIONS.push(...[["Выберите файл", "Виберіть файл", "Choose file", "Wybierz plik", "Datei auswählen", "选择文件"], ["Файл не выбран", "Файл не вибрано", "No file selected", "Nie wybrano pliku", "Keine Datei ausgewählt", "未选择文件"], ["Просмотреть", "Переглянути", "View", "Wyświetl", "Ansehen", "查看"], ["Одобрить", "Схвалити", "Approve", "Zatwierdź", "Genehmigen", "通过"], ["Отклонить", "Відхилити", "Reject", "Odrzuć", "Ablehnen", "拒绝"], ["В архив", "В архів", "Archive", "Archiwizuj", "Archivieren", "归档"], ["Страна", "Країна", "Country", "Kraj", "Land", "国家"], ["Цена", "Ціна", "Price", "Cena", "Preis", "价格"], ["Продавец", "Продавець", "Seller", "Sprzedawca", "Verkäufer", "卖家"], ["Телефон", "Телефон", "Phone", "Telefon", "Telefon", "电话"], ["Кредит", "Кредит", "Credit", "Kredyt", "Kredit", "贷款"], ["Нет описания", "Немає опису", "No description", "Brak opisu", "Keine Beschreibung", "无描述"], ["↻ Обновить", "↻ Оновити", "↻ Refresh", "↻ Odśwież", "↻ Aktualisieren", "↻ 刷新"], ["Нет объявлений на модерации.", "Немає оголошень на модерації.", "No listings awaiting moderation.", "Brak ogłoszeń do moderacji.", "Keine Anzeigen zur Prüfung.", "没有待审核商品。"]]);
-FORM_TRANSLATIONS.push(...[["✖ Сбросить", "✖ Скинути", "✖ Reset", "✖ Resetuj", "✖ Zurücksetzen", "✖ 重置"], ["✓ Telegram: профиль подтверждён", "✓ Telegram: профіль підтверджено", "✓ Telegram: profile verified", "✓ Telegram: profil potwierdzony", "✓ Telegram: Profil bestätigt", "✓ Telegram：个人资料已验证"], ["Облачный тест V13.4: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.", "Хмарний тест V13.4: каталог, чернетки, модерація, фото й відео. Оцінки, коментарі та оплата поки недоступні.", "Cloud test V13.4: catalog, drafts, moderation, photos and videos. Ratings, comments and payments are not yet available.", "Test chmurowy V13.4: katalog, szkice, moderacja, zdjęcia i filmy. Oceny, komentarze i płatności są jeszcze niedostępne.", "Cloud-Test V13.4: Katalog, Entwürfe, Moderation, Fotos und Videos. Bewertungen, Kommentare und Zahlungen sind noch nicht verfügbar.", "云端测试 V13.4：商品目录、草稿、审核、照片和视频。评分、评论和支付暂不可用。"], ["Облачный каталог: {n} (до 50 последних объявлений).", "Хмарний каталог: {n} (до 50 останніх оголошень).", "Cloud catalog: {n} (up to 50 latest listings).", "Katalog chmurowy: {n} (do 50 najnowszych ogłoszeń).", "Cloud-Katalog: {n} (bis zu 50 neueste Anzeigen).", "云端商品目录：{n}（最多显示最新50条商品）。"], ["По выбранным фильтрам объявлений пока нет. Попробуйте выбрать «Весь мир» или сбросить фильтры.", "За вибраними фільтрами оголошень поки немає. Виберіть «Весь світ» або скиньте фільтри.", "No listings match your filters yet. Try Worldwide or reset the filters.", "Brak ogłoszeń pasujących do filtrów. Wybierz cały świat lub zresetuj filtry.", "Keine passenden Anzeigen. Wählen Sie Weltweit oder setzen Sie die Filter zurück.", "暂无符合筛选条件的商品。请选择全球或重置筛选条件。"], ["Найдено в загруженном каталоге: {n}", "Знайдено в завантаженому каталозі: {n}", "Found in loaded catalog: {n}", "Znaleziono w katalogu: {n}", "Im geladenen Katalog gefunden: {n}", "已加载目录中的搜索结果：{n}"], ["Загрузка каталога…", "Завантаження каталогу…", "Loading catalog…", "Ładowanie katalogu…", "Katalog wird geladen…", "正在加载商品目录…"], ["Проверка профиля Telegram…", "Перевірка профілю Telegram…", "Verifying Telegram profile…", "Weryfikacja profilu Telegram…", "Telegram-Profil wird geprüft…", "正在验证 Telegram 个人资料…"], ["Каталог доступен после авторизации Telegram.", "Каталог доступний після авторизації Telegram.", "Catalog requires Telegram authorization.", "Katalog wymaga autoryzacji Telegram.", "Katalog erfordert Telegram-Anmeldung.", "登录 Telegram 后可查看商品目录。"], ["Требуется авторизация Telegram.", "Потрібна авторизація Telegram.", "Telegram authorization required.", "Wymagana autoryzacja Telegram.", "Telegram-Anmeldung erforderlich.", "需要 Telegram 授权。"], ["Мои объявления", "Мої оголошення", "My listings", "Moje ogłoszenia", "Meine Anzeigen", "我的商品"], ["Объявлений пока нет.", "Оголошень поки немає.", "No listings yet.", "Brak ogłoszeń.", "Noch keine Anzeigen.", "暂无商品。"], ["Черновик", "Чернетка", "Draft", "Szkic", "Entwurf", "草稿"], ["Архивировать", "Архівувати", "Archive", "Archiwizuj", "Archivieren", "归档"], ["Отправить на модерацию", "Надіслати на модерацію", "Submit for review", "Wyślij do moderacji", "Zur Prüfung senden", "提交审核"], ["Очередь модерации", "Черга модерації", "Moderation queue", "Kolejka moderacji", "Prüfwarteschlange", "审核队列"], ["Тестовый каталог", "Тестовий каталог", "Test catalog", "Katalog testowy", "Testkatalog", "测试目录"], ["Статус: ", "Статус: ", "Status: ", "Status: ", "Status: ", "状态："], ["Память", "Пам’ять", "Storage", "Pamięć", "Speicher", "存储容量"], ["Фото", "Фото", "Photos", "Zdjęcia", "Fotos", "照片"], ["Не указана", "Не вказана", "Not specified", "Nie podano", "Nicht angegeben", "未注明"]]);
+FORM_TRANSLATIONS.push(...[["✖ Сбросить", "✖ Скинути", "✖ Reset", "✖ Resetuj", "✖ Zurücksetzen", "✖ 重置"], ["✓ Telegram: профиль подтверждён", "✓ Telegram: профіль підтверджено", "✓ Telegram: profile verified", "✓ Telegram: profil potwierdzony", "✓ Telegram: Profil bestätigt", "✓ Telegram：个人资料已验证"], ["Облачный тест V13.4.1: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.", "Хмарний тест V13.4.1: каталог, чернетки, модерація, фото й відео. Оцінки, коментарі та оплата поки недоступні.", "Cloud test V13.4.1: catalog, drafts, moderation, photos and videos. Ratings, comments and payments are not yet available.", "Test chmurowy V13.4.1: katalog, szkice, moderacja, zdjęcia i filmy. Oceny, komentarze i płatności są jeszcze niedostępne.", "Cloud-Test V13.4.1: Katalog, Entwürfe, Moderation, Fotos und Videos. Bewertungen, Kommentare und Zahlungen sind noch nicht verfügbar.", "云端测试 V13.4.1：商品目录、草稿、审核、照片和视频。评分、评论和支付暂不可用。"], ["Облачный каталог: {n} (до 50 последних объявлений).", "Хмарний каталог: {n} (до 50 останніх оголошень).", "Cloud catalog: {n} (up to 50 latest listings).", "Katalog chmurowy: {n} (do 50 najnowszych ogłoszeń).", "Cloud-Katalog: {n} (bis zu 50 neueste Anzeigen).", "云端商品目录：{n}（最多显示最新50条商品）。"], ["По выбранным фильтрам объявлений пока нет. Попробуйте выбрать «Весь мир» или сбросить фильтры.", "За вибраними фільтрами оголошень поки немає. Виберіть «Весь світ» або скиньте фільтри.", "No listings match your filters yet. Try Worldwide or reset the filters.", "Brak ogłoszeń pasujących do filtrów. Wybierz cały świat lub zresetuj filtry.", "Keine passenden Anzeigen. Wählen Sie Weltweit oder setzen Sie die Filter zurück.", "暂无符合筛选条件的商品。请选择全球或重置筛选条件。"], ["Найдено в загруженном каталоге: {n}", "Знайдено в завантаженому каталозі: {n}", "Found in loaded catalog: {n}", "Znaleziono w katalogu: {n}", "Im geladenen Katalog gefunden: {n}", "已加载目录中的搜索结果：{n}"], ["Загрузка каталога…", "Завантаження каталогу…", "Loading catalog…", "Ładowanie katalogu…", "Katalog wird geladen…", "正在加载商品目录…"], ["Проверка профиля Telegram…", "Перевірка профілю Telegram…", "Verifying Telegram profile…", "Weryfikacja profilu Telegram…", "Telegram-Profil wird geprüft…", "正在验证 Telegram 个人资料…"], ["Каталог доступен после авторизации Telegram.", "Каталог доступний після авторизації Telegram.", "Catalog requires Telegram authorization.", "Katalog wymaga autoryzacji Telegram.", "Katalog erfordert Telegram-Anmeldung.", "登录 Telegram 后可查看商品目录。"], ["Требуется авторизация Telegram.", "Потрібна авторизація Telegram.", "Telegram authorization required.", "Wymagana autoryzacja Telegram.", "Telegram-Anmeldung erforderlich.", "需要 Telegram 授权。"], ["Мои объявления", "Мої оголошення", "My listings", "Moje ogłoszenia", "Meine Anzeigen", "我的商品"], ["Объявлений пока нет.", "Оголошень поки немає.", "No listings yet.", "Brak ogłoszeń.", "Noch keine Anzeigen.", "暂无商品。"], ["Черновик", "Чернетка", "Draft", "Szkic", "Entwurf", "草稿"], ["Архивировать", "Архівувати", "Archive", "Archiwizuj", "Archivieren", "归档"], ["Отправить на модерацию", "Надіслати на модерацію", "Submit for review", "Wyślij do moderacji", "Zur Prüfung senden", "提交审核"], ["Очередь модерации", "Черга модерації", "Moderation queue", "Kolejka moderacji", "Prüfwarteschlange", "审核队列"], ["Тестовый каталог", "Тестовий каталог", "Test catalog", "Katalog testowy", "Testkatalog", "测试目录"], ["Статус: ", "Статус: ", "Status: ", "Status: ", "Status: ", "状态："], ["Память", "Пам’ять", "Storage", "Pamięć", "Speicher", "存储容量"], ["Фото", "Фото", "Photos", "Zdjęcia", "Fotos", "照片"], ["Не указана", "Не вказана", "Not specified", "Nie podano", "Nicht angegeben", "未注明"]]);
 function tr(key){const row=FORM_TRANSLATIONS.find(a=>a[0]===key);return row?.[["ru","uk","en","pl","de","zh"].indexOf(state.lang)]||key;}
 function translateForms(code){for(const el of document.querySelectorAll('#buyModal label,#sellModal label,#buyModal option,#sellModal option,#buyModal button,#sellModal button,#buyTitle,#sellModal h3,[data-access],.slot-card span,#photoHint,#videoHint')){if(el.children.length||el.closest('.country-picker'))continue;if(el.tagName==='OPTION'&&el.parentElement.id.toLowerCase().includes('country'))continue;if(['sPriceLabel','photoHint','videoHint'].includes(el.id))continue;const base=el.dataset.ru||(el.dataset.ru=el.textContent.trim());el.textContent=tr(base.replace(/ \*$/, ''))+(base.endsWith(' *')?' *':'');}const d=document.getElementById('sDesc');d.dataset.ru ||= d.placeholder;d.placeholder=tr(d.dataset.ru);checkMedia();localizeFiles();syncTelegramButtons();}
 const pickerIds=['countrySelect','sCountry','buyCountry'];
@@ -1669,7 +1766,7 @@ const fileObserver=new MutationObserver(records=>{if(records.some(r=>[...r.added
 const localizedStatus = new Map();
 function setLocalizedStatus(el,key,params={},suffix=''){localizedStatus.set(el,{key,params,suffix});drawLocalizedStatus(el);}
 function drawLocalizedStatus(el){const v=localizedStatus.get(el);if(!v)return;let text=tr(v.key);for(const [k,n] of Object.entries(v.params))text=text.replace('{'+k+'}',String(n));el.textContent=text+v.suffix;v.last=el.textContent;}
-function refreshLocalizedStatus(){for(const [el,v] of localizedStatus){if(el.textContent===v.last)drawLocalizedStatus(el);else localizedStatus.delete(el);}const note=document.querySelector('.demo-notice');if(note)note.textContent=tr("Облачный тест V13.4: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.");const reset=document.querySelector('#buyForm button[onclick*="resetFilters"]');if(reset)reset.textContent=LANGS[state.lang].resetBtn;}
+function refreshLocalizedStatus(){for(const [el,v] of localizedStatus){if(el.textContent===v.last)drawLocalizedStatus(el);else localizedStatus.delete(el);}const note=document.querySelector('.demo-notice');if(note)note.textContent=tr("Облачный тест V13.4.1: каталог, черновики, модерация, фото и видео. Рейтинги, комментарии и оплата пока недоступны.");const reset=document.querySelector('#buyForm button[onclick*="resetFilters"]');if(reset)reset.textContent=LANGS[state.lang].resetBtn;}
 
 const FAVORITES_URL = AUTH_URL.replace(/telegram-auth$/, 'favorites-api');
 const favoriteIds = new Set();
